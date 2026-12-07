@@ -215,15 +215,16 @@
             </div>
             <textarea
               id="studentMemoInput"
-              rows="4"
+              rows="5"
               placeholder="예: 1학기 학급 환경부장으로서 분리수거 구역을 매일 점검함. 수학 모둠 활동에서 어려워하는 친구에게 풀이 과정을 차근차근 설명해 줌."
               class="flex-1 w-full p-3 rounded-xl border border-slate-300 bg-amber-50/20 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
             ></textarea>
           </div>
 
-          <div class="xl:col-span-7 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
-              <div class="flex items-center gap-2">
+          <div class="xl:col-span-7 flex flex-col gap-2">
+            <!-- 상단 타이틀 + 실행 버튼 -->
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2 flex-wrap">
                 <label for="studentOpinionInput" class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -231,7 +232,7 @@
                   <span>행동특성 및 종합의견 초안</span>
                 </label>
                 <span id="charCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                  공백 포함 0자 / 제외 0자 (목표 200~300자)
+                  공백 포함 0자 / 제외 0자 (목표 250자 내외)
                 </span>
               </div>
 
@@ -254,11 +255,41 @@
               </div>
             </div>
 
+            <!-- 문장 길이 & 총 글자 수 설정 바 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/90 text-xs">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-600 mr-0.5">한 문장 길이:</span>
+                <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 gap-0.5" role="group" aria-label="한 문장 길이 설정">
+                  <button type="button" data-sentence-len="short" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">짧게 (35~50자)</button>
+                  <button type="button" data-sentence-len="medium" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-2xs transition">중간 (55~75자)</button>
+                  <button type="button" data-sentence-len="long" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">길게 (80~100자)</button>
+                  <button type="button" data-sentence-len="very_long" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">매우 길게 (105~130자)</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <label for="totalCharsSelect" class="font-bold text-slate-600">총 글자 수:</label>
+                <select id="totalCharsSelect" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="100">100자 내외</option>
+                  <option value="150">150자 내외</option>
+                  <option value="200">200자 내외</option>
+                  <option value="250" selected>250자 내외 (기본)</option>
+                  <option value="300">300자 내외</option>
+                  <option value="350">350자 내외</option>
+                  <option value="400">400자 내외</option>
+                  <option value="450">450자 내외</option>
+                  <option value="500">500자 내외</option>
+                  <option value="550">550자 내외</option>
+                  <option value="600">600자 내외</option>
+                </select>
+              </div>
+            </div>
+
             <div class="relative flex-1 flex flex-col">
               <textarea
                 id="studentOpinionInput"
                 rows="4"
-                placeholder="키워드를 선택한 뒤 '이 학생 생성' 또는 상단의 '마무리: 전체 학생 행동특성 일괄 생성' 버튼을 누르면 공백 포함 200~300자 내외의 나이스 기재용 문장이 생성됩니다. 생성 후 자유롭게 수정할 수 있습니다."
+                placeholder="키워드를 선택한 뒤 '이 학생 생성' 또는 상단의 '마무리: 전체 학생 행동특성 일괄 생성' 버튼을 누르면 설정된 문장 길이와 목표 글자 수에 맞춘 나이스 기재용 문장이 생성됩니다."
                 class="flex-1 w-full p-3 rounded-xl border border-indigo-200 bg-indigo-50/15 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
               ></textarea>
 
@@ -328,10 +359,39 @@
       </div>
 
       <div class="p-5 flex flex-col gap-4">
+        <!-- 모달 내 분량·문장 길이 설정 -->
+        <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="batchTotalCharsSelect" class="text-xs font-bold text-slate-800">목표 총 글자 수 (공백 포함)</label>
+            <select id="batchTotalCharsSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="100">100자 내외</option>
+              <option value="150">150자 내외</option>
+              <option value="200">200자 내외</option>
+              <option value="250" selected>250자 내외 (기본)</option>
+              <option value="300">300자 내외</option>
+              <option value="350">350자 내외</option>
+              <option value="400">400자 내외</option>
+              <option value="450">450자 내외</option>
+              <option value="500">500자 내외</option>
+              <option value="550">550자 내외</option>
+              <option value="600">600자 내외</option>
+            </select>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-slate-800 mb-1.5">한 문장 길이 설정</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" data-batch-sentence-len="short" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">짧게<br><span class="text-[10px] opacity-80">35~50자</span></button>
+              <button type="button" data-batch-sentence-len="medium" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-2xs transition">중간<br><span class="text-[10px] opacity-90">55~75자</span></button>
+              <button type="button" data-batch-sentence-len="long" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">길게<br><span class="text-[10px] opacity-80">80~100자</span></button>
+              <button type="button" data-batch-sentence-len="very_long" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">매우 길게<br><span class="text-[10px] opacity-80">105~130자</span></button>
+            </div>
+          </div>
+        </div>
+
         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5 leading-relaxed">
           <div class="font-bold text-slate-800">적용되는 나이스(NEIS) 기재 자동 생성 규칙:</div>
           <ul class="list-disc pl-4 space-y-1">
-            <li><strong>분량 및 통합 서술:</strong> 연관된 키워드를 자연스럽게 엮어 공백 포함 <strong>200~300자</strong> 내외로 구성 (키워드가 적은 경우 있는 내용만으로 간결하게 작성)</li>
+            <li id="batchRuleSummaryItem"><strong>분량 및 문장 호흡:</strong> 설정된 한 문장 길이에 맞춰 연관 키워드를 엮고, 공백 포함 <strong>250자 내외</strong>로 구성 (키워드가 적은 경우 있는 내용만으로 간결하게 작성)</li>
             <li><strong>문체:</strong> 모든 문장 끝을 <strong>‘~함.’, ‘~임.’</strong> 명사형 종결 어미로 통일</li>
             <li><strong>표현 순화:</strong> 외래어 우리말 순화, ‘아주/잘/매우’ 및 ‘훌륭한/멋진’ 등 주관적 수식어 배제</li>
             <li><strong>일화 반영:</strong> 학생별 ‘특이사항 및 일화 메모’가 있으면 문맥에 자연스럽게 통합</li>
@@ -536,13 +596,49 @@
       }
     ];
 
+    // =========================================================================
+    // 2. 문장 길이 4단계 프리셋
+    // =========================================================================
+    const SENTENCE_LENGTH_PRESETS = {
+      short: {
+        label: '짧게',
+        min: 35,
+        max: 50,
+        avg: 42,
+        desc: '공백 포함 35~50자 내외의 간결한 단문 형태 (한 가지 핵심 행동·태도 중심)'
+      },
+      medium: {
+        label: '중간',
+        min: 55,
+        max: 75,
+        avg: 65,
+        desc: '공백 포함 55~75자 내외의 표준 복문 형태 (연관된 두 가지 특성을 자연스럽게 연결)'
+      },
+      long: {
+        label: '길게',
+        min: 80,
+        max: 100,
+        avg: 90,
+        desc: '공백 포함 80~100자 내외의 서술문 형태 (상황·태도·구체적 행동 결과를 하나의 호흡으로 연결)'
+      },
+      very_long: {
+        label: '매우 길게',
+        min: 105,
+        max: 130,
+        avg: 118,
+        desc: '공백 포함 105~130자 내외의 입체적 장문 형태 (여러 영역의 특성과 구체적 일화를 한 문장 안에 통합)'
+      }
+    };
+
     const STORAGE_KEY = 'elem6_behavior_keywords_ai_v2';
 
     let state = {
       students: [],
       activeIndex: 0,
       searchQuery: '',
-      categoryFilter: 'ALL'
+      categoryFilter: 'ALL',
+      sentenceLength: 'medium',
+      targetTotalChars: 250
     };
 
     let isBatchRunning = false;
@@ -568,6 +664,15 @@
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('elem6_behavior_keywords_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
+          if (parsed.sentenceLength && SENTENCE_LENGTH_PRESETS[parsed.sentenceLength]) {
+            state.sentenceLength = parsed.sentenceLength;
+          }
+          if (parsed.targetTotalChars) {
+            const parsedChars = parseInt(parsed.targetTotalChars, 10);
+            if (parsedChars >= 100 && parsedChars <= 600) {
+              state.targetTotalChars = parsedChars;
+            }
+          }
           if (Array.isArray(parsed.students) && parsed.students.length > 0) {
             state.students = parsed.students.map((s, idx) => ({
               number: s.number || idx + 1,
@@ -596,7 +701,9 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           students: state.students,
-          activeIndex: state.activeIndex
+          activeIndex: state.activeIndex,
+          sentenceLength: state.sentenceLength,
+          targetTotalChars: state.targetTotalChars
         }));
       } catch (err) {
         console.error('Failed to save state:', err);
@@ -687,22 +794,31 @@
     }
 
     // =========================================================================
-    // 4. Netlify 서버 프록시 호출 (API 키 노출 없음)
+    // 4. Netlify 서버 프록시 호출 (동적 분량·문장 길이 적용)
     // =========================================================================
-    const SYSTEM_INSTRUCTION = `당신은 대한민국 초등학교 6학년 담임교사로서 학교생활기록부 '행동특성 및 종합의견'을 작성하는 교육 전문가입니다.
+    function buildSystemInstruction() {
+      const preset = SENTENCE_LENGTH_PRESETS[state.sentenceLength] || SENTENCE_LENGTH_PRESETS.medium;
+      const targetTotal = state.targetTotalChars;
+      const minTotal = Math.max(80, targetTotal - 20);
+      const maxTotal = targetTotal + 20;
+      const estSentences = Math.max(1, Math.round(targetTotal / preset.avg));
+
+      return `당신은 대한민국 초등학교 6학년 담임교사로서 학교생활기록부 '행동특성 및 종합의견'을 작성하는 교육 전문가입니다.
 제시된 학생의 영역별 행동발달 키워드와 특이사항 메모를 바탕으로 아래 규칙을 엄격히 준수하여 완성된 한 단락의 글을 작성하세요.
 
 [필수 작성 규칙]
-1. 키워드의 유기적 결합 (매우 중요): 제시된 키워드를 하나씩 쪼개어 기계적으로 나열('~함. ~함. ~함.' 식의 1키워드 1문장 나열)하지 말 것. 성격·태도·행동·학습 특성 등 서로 연관되는 키워드들을 하나의 문장 안에 자연스럽게 녹여 엮어서(예: '차분하고 성실한 태도로 학급 규칙을 준수하며 맡은 역할을 끝까지 수행함.') 매끄럽고 입체적인 3~4개의 문장으로 구성할 것.
-2. 분량 조절 원칙:
-   - 키워드나 특이사항 메모가 충분할 때는 공백 포함 **200자 이상 300자 이하**로 맞출 것.
-   - 단, 제시된 키워드 수가 1~3개 내외로 적고 특이사항 메모도 없는 경우에는 글자수를 채우기 위해 근거 없는 내용을 지어내거나 억지로 늘리지 말고, **제시된 키워드 내용만 반영하여 1~2문장으로 간결하고 담백하게 작성**할 것.
+1. 키워드의 유기적 결합 (매우 중요): 제시된 키워드를 하나씩 쪼개어 기계적으로 나열('~함. ~함. ~함.' 식의 1키워드 1문장 나열)하지 말 것. 성격·태도·행동·학습 특성 등 서로 연관되는 키워드들을 하나의 문장 안에 자연스럽게 녹여 엮어서 매끄럽고 입체적으로 구성할 것.
+2. 한 문장 호흡 및 총 분량 조절 원칙:
+   - 한 문장당 길이: **${preset.desc}**에 맞춰 문장을 구성할 것.
+   - 총 분량 목표: 키워드나 특이사항 메모가 충분할 때는 공백 포함 **${targetTotal}자 내외 (${minTotal}자~${maxTotal}자 범위)**로 맞추며, 문장 호흡을 고려해 약 **${estSentences}문장** 내외로 구성할 것. (단, 총 글자 수 목표를 최우선으로 지키되 문장 호흡을 최대한 맞출 것)
+   - 키워드 부족 시 예외: 제시된 키워드 수가 1~3개 내외로 적고 특이사항 메모도 없는 경우에는 글자 수를 채우기 위해 근거 없는 내용을 지어내거나 억지로 늘리지 말고, **제시된 키워드 내용만 반영하여 1~2문장으로 간결하고 담백하게 작성**할 것.
 3. 종결 어미 통일: 모든 문장은 반드시 **'~함.'** 또는 **'~임.'** 형태의 명사형 종결 어미로 끝낼 것. ('~합니다.', '~했다.', '~이다.' 등 절대 사용 금지)
 4. 외래어 순화: 입력된 키워드에 외래어(예: 리더십, 루틴, 분위기 메이커, 피드백, 디지털, 유머러스함 등)가 있더라도 출력 문장에서는 반드시 자연스러운 우리말 표현(예: 지도력, 생활 습관, 학급 분위기를 밝게 이끄는 역할, 조언, 정보화 기기, 재치 있는 말 등)으로 순화하여 쓸 것.
 5. 수식어 최소화: **'아주', '잘', '매우', '정말', '상당히'**와 같은 정도 부사 및 불필요한 수식어를 최소화할 것. (예: '규칙을 잘 지킴' → '학급 규칙을 성실히 준수함', '경청을 잘함' → '친구들의 이야기를 귀 기울여 들음')
 6. 주관적·가치판단 표현 금지: **'훌륭한', '멋진', '뛰어난', '우수한', '완벽한', '탁월한'** 등의 주관적·추상적 찬사를 삼가고, 학교 현장에서 관찰된 구체적인 행동과 태도 중심으로 담백하고 객관적으로 서술할 것.
 7. 특이사항 메모 반영: '특이사항 및 일화 메모' 내용이 있다면 해당 구체적 일화나 역할을 관련 키워드와 엮어 문맥 속에 자연스럽게 통합할 것.
 8. 출력 형식: 인사말, 제목, 글자수 표기, 따옴표, 부가 설명 없이 **오직 행동특성 및 종합의견 본문 텍스트만** 출력할 것.`;
+    }
 
     function buildStudentPrompt(student) {
       const schoolLife = student.selected['학교생활'].join(', ') || '없음';
@@ -712,9 +828,14 @@
       const memo = (student.memo || '').trim() || '없음';
       const insufficient = isKeywordInsufficient(student);
 
+      const preset = SENTENCE_LENGTH_PRESETS[state.sentenceLength] || SENTENCE_LENGTH_PRESETS.medium;
+      const targetTotal = state.targetTotalChars;
+      const minTotal = Math.max(80, targetTotal - 20);
+      const maxTotal = targetTotal + 20;
+
       const lengthGuide = insufficient
-        ? '※ 현재 선택된 키워드가 적으므로 없는 내용을 지어내지 말고, 제시된 키워드만 자연스럽게 묶어 1~2문장으로 짧게 작성하세요.'
-        : '※ 연관된 키워드끼리 한 문장 안에 자연스럽게 엮어 공백 포함 200~300자 내외의 완성된 한 단락으로 작성하세요.';
+        ? `※ 현재 선택된 키워드가 적으므로 없는 내용을 지어내지 말고, 제시된 키워드만 자연스럽게 묶어 1~2문장으로 짧게 작성하세요.`
+        : `※ 한 문장당 공백 포함 ${preset.min}~${preset.max}자(${preset.label}) 호흡으로 연관 키워드를 엮어, 전체 공백 포함 ${targetTotal}자 내외(${minTotal}~${maxTotal}자 범위)의 완성된 한 단락으로 작성하세요.`;
 
       return `다음 초등학교 6학년 학생의 관찰 기록을 바탕으로 '행동특성 및 종합의견'을 작성해 주세요.
 
@@ -730,6 +851,7 @@ ${lengthGuide}
 
     async function callGeminiWithBackoff(userPrompt, maxRetries = 4) {
       let delay = 1000;
+      const systemInstruction = buildSystemInstruction();
 
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
@@ -738,7 +860,7 @@ ${lengthGuide}
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               userPrompt,
-              systemInstruction: SYSTEM_INSTRUCTION
+              systemInstruction
             })
           });
 
@@ -792,7 +914,8 @@ ${lengthGuide}
         renderStudentSidebar();
         renderHeaderProgress();
 
-        if (isKeywordInsufficient(student) || generated.length < 180) {
+        const shortThreshold = Math.round(state.targetTotalChars * 0.7);
+        if (isKeywordInsufficient(student) || generated.length < shortThreshold) {
           showToast(
             `${student.number}번 ${student.name || ''} 학생: 키워드가 부족해서 문장이 짧게 만들어졌습니다.`,
             'warning',
@@ -814,7 +937,50 @@ ${lengthGuide}
     // =========================================================================
     // 5. UI 렌더링 및 이벤트 처리
     // =========================================================================
+    function syncLengthControlsUI() {
+      const preset = SENTENCE_LENGTH_PRESETS[state.sentenceLength] || SENTENCE_LENGTH_PRESETS.medium;
+      const target = state.targetTotalChars;
+
+      document.querySelectorAll('.sentence-len-btn').forEach(btn => {
+        const isSelected = btn.dataset.sentenceLen === state.sentenceLength;
+        btn.className = isSelected
+          ? 'sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-2xs transition'
+          : 'sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
+      });
+
+      document.querySelectorAll('.batch-sentence-len-btn').forEach(btn => {
+        const isSelected = btn.dataset.batchSentenceLen === state.sentenceLength;
+        btn.className = isSelected
+          ? 'batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-2xs transition'
+          : 'batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
+      });
+
+      const mainSelect = document.getElementById('totalCharsSelect');
+      const batchSelect = document.getElementById('batchTotalCharsSelect');
+      if (mainSelect) mainSelect.value = String(target);
+      if (batchSelect) batchSelect.value = String(target);
+
+      const ruleSummary = document.getElementById('batchRuleSummaryItem');
+      if (ruleSummary) {
+        ruleSummary.innerHTML = '';
+        const strong1 = document.createElement('strong');
+        strong1.textContent = '분량 및 문장 호흡:';
+        ruleSummary.appendChild(strong1);
+        ruleSummary.append(` 한 문장 ${preset.label}(${preset.min}~${preset.max}자) 호흡으로 연관 키워드를 엮어 공백 포함 `);
+        const strong2 = document.createElement('strong');
+        strong2.textContent = `${target}자 내외`;
+        ruleSummary.appendChild(strong2);
+        ruleSummary.append('로 구성 (키워드가 적은 경우 있는 내용만으로 간결하게 작성)');
+      }
+
+      const student = getActiveStudent();
+      if (student) {
+        updateCharCountDisplay(student.opinion || '');
+      }
+    }
+
     function renderAll() {
+      syncLengthControlsUI();
       renderHeaderProgress();
       renderStudentSidebar();
       renderActiveStudentPanel();
@@ -835,7 +1001,7 @@ ${lengthGuide}
       });
     }
 
-   function renderStudentSidebar() {
+    function renderStudentSidebar() {
       const container = document.getElementById('studentListContainer');
       container.innerHTML = '';
 
@@ -904,18 +1070,21 @@ ${lengthGuide}
       const withSpaces = text.length;
       const withoutSpaces = text.replace(/\s/g, '').length;
       const badge = document.getElementById('charCountBadge');
+      const target = state.targetTotalChars;
+      const minOk = Math.max(75, target - 25);
+      const maxOk = target + 25;
 
       if (withSpaces === 0) {
-        badge.textContent = `공백 포함 0자 / 제외 0자 (목표 200~300자)`;
+        badge.textContent = `공백 포함 0자 / 제외 0자 (목표 ${target}자 내외)`;
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
-      } else if (withSpaces >= 190 && withSpaces <= 315) {
-        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 200~300자)`;
+      } else if (withSpaces >= minOk && withSpaces <= maxOk) {
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 ${target}자 내외)`;
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-      } else if (withSpaces < 190) {
-        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (키워드 부족·짧은 문장)`;
+      } else if (withSpaces < minOk) {
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 ${target}자 대비 짧음)`;
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
       } else {
-        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 200~300자)`;
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 ${target}자 초과)`;
         badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
       }
     }
@@ -934,7 +1103,7 @@ ${lengthGuide}
       updateCharCountDisplay(student.opinion || '');
     }
 
-function renderSelectedTray() {
+    function renderSelectedTray() {
       const student = getActiveStudent();
       const tray = document.getElementById('selectedKeywordsTray');
       tray.innerHTML = '';
@@ -972,7 +1141,7 @@ function renderSelectedTray() {
       }
     }
 
-function renderCategories() {
+    function renderCategories() {
       const container = document.getElementById('categoriesContainer');
       container.innerHTML = '';
       const student = getActiveStudent();
@@ -1049,6 +1218,7 @@ function renderCategories() {
         container.appendChild(emptyBox);
       }
     }
+
     function toggleKeyword(categoryId, keyword) {
       const student = getActiveStudent();
       const list = student.selected[categoryId];
@@ -1092,6 +1262,7 @@ function renderCategories() {
     }
 
     function openBatchModal() {
+      syncLengthControlsUI();
       const eligible = state.students.filter(hasStudentInput);
       const missing = eligible.filter(s => !(s.opinion || '').trim());
 
@@ -1145,6 +1316,7 @@ function renderCategories() {
       let shortCount = 0;
       let failed = 0;
       const total = targetIndices.length;
+      const shortThreshold = Math.round(state.targetTotalChars * 0.7);
 
       for (let i = 0; i < total; i++) {
         if (batchAbortFlag) {
@@ -1166,7 +1338,7 @@ function renderCategories() {
           const generated = await callGeminiWithBackoff(prompt);
           student.opinion = generated;
           completed++;
-          if (isKeywordInsufficient(student) || generated.length < 180) {
+          if (isKeywordInsufficient(student) || generated.length < shortThreshold) {
             shortCount++;
           }
           saveState();
@@ -1312,6 +1484,38 @@ function renderCategories() {
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderAll();
+
+      // 한 문장 길이 설정 버튼 (메인 패널 & 일괄 생성 모달 양방향 동기화)
+      document.querySelectorAll('.sentence-len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sentenceLength = btn.dataset.sentenceLen;
+          syncLengthControlsUI();
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('.batch-sentence-len-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.sentenceLength = btn.dataset.batchSentenceLen;
+          syncLengthControlsUI();
+          saveState();
+        });
+      });
+
+      // 총 글자 수 드롭다운 (메인 패널 & 일괄 생성 모달 양방향 동기화)
+      const handleTotalCharsChange = (val) => {
+        state.targetTotalChars = parseInt(val, 10) || 250;
+        syncLengthControlsUI();
+        saveState();
+      };
+
+      document.getElementById('totalCharsSelect').addEventListener('change', (e) => {
+        handleTotalCharsChange(e.target.value);
+      });
+
+      document.getElementById('batchTotalCharsSelect').addEventListener('change', (e) => {
+        handleTotalCharsChange(e.target.value);
+      });
 
       document.getElementById('activeStudentNameInput').addEventListener('input', (e) => {
         const student = getActiveStudent();
