@@ -298,7 +298,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span>나이스 기재 요령에 맞춰 문장을 생성하고 있습니다...</span>
+                <span id="singleLoadingText">나이스 기재 요령에 맞춰 문장을 생성하고 있습니다...</span>
               </div>
             </div>
           </div>
@@ -395,6 +395,7 @@
             <li><strong>문체:</strong> 모든 문장 끝을 <strong>‘~함.’, ‘~임.’</strong> 명사형 종결 어미로 통일</li>
             <li><strong>표현 순화:</strong> 외래어 우리말 순화, ‘아주/잘/매우’ 및 ‘훌륭한/멋진’ 등 주관적 수식어 배제</li>
             <li><strong>일화 반영:</strong> 학생별 ‘특이사항 및 일화 메모’가 있으면 문맥에 자연스럽게 통합</li>
+            <li><strong>안정성 보호:</strong> 요청 한도 초과 방지를 위해 학생당 2초 간격으로 안전하게 생성</li>
           </ul>
         </div>
 
@@ -631,6 +632,7 @@
     };
 
     const STORAGE_KEY = 'elem6_behavior_keywords_ai_v2';
+    const BATCH_REQUEST_DELAY_MS = 2000; // 분당 한도 초과(429) 방지를 위한 학생 간 2초 간격
 
     let state = {
       students: [],
@@ -744,7 +746,7 @@
       document.body.removeChild(textarea);
     }
 
-    function showToast(message, type = 'success', duration = 2800) {
+    function showToast(message, type = 'success', duration = 3200) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const bgClass =
@@ -794,7 +796,7 @@
     }
 
     // =========================================================================
-    // 4. Netlify 서버 프록시 호출 (동적 분량·문장 길이 적용)
+    // 4. Netlify 서버 프록시 호출 (429 한도 초과 스마트 대응 적용)
     // =========================================================================
     function buildSystemInstruction() {
       const preset = SENTENCE_LENGTH_PRESETS[state.sentenceLength] || SENTENCE_LENGTH_PRESETS.medium;
@@ -849,11 +851,12 @@ ${lengthGuide}
 ※ 반드시 '~함.'/'~임.' 종결 어미, 외래어 순화, '아주/잘/매우' 및 '훌륭한/멋진' 등 주관적 수식어 배제 규칙을 지켜 본문만 출력하세요.`;
     }
 
-    async function callGeminiWithBackoff(userPrompt, maxRetries = 4) {
-      let delay = 1000;
+    async function callGeminiWithBackoff(userPrompt, onStatusChange = null) {
       const systemInstruction = buildSystemInstruction();
+      let rateLimitRetried = false;
+      let serverErrorRetries = 0;
 
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      while (true) {
         try {
           const response = await fetch('/.netlify/functions/generate', {
             method: 'POST',
@@ -864,15 +867,38 @@ ${lengthGuide}
             })
           });
 
-          const result = await response.json();
-
-          if (!response.ok) {
-            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
-              await new Promise(res => setTimeout(res, delay));
-              delay *= 2;
+          // 429 Rate Limited: 짧은 연타 재시도 대신 10초 대기 후 1회만 재시도
+          if (response.status === 429) {
+            if (!rateLimitRetried) {
+              rateLimitRetried = true;
+              if (onStatusChange) {
+                onStatusChange('요청이 많아 10초 대기 후 자동으로 다시 시도합니다...');
+              }
+              await new Promise(res => setTimeout(res, 10000));
+              if (onStatusChange) {
+                onStatusChange('나이스 기재 요령에 맞춰 문장을 생성하고 있습니다...');
+              }
               continue;
             }
-            throw new Error(result?.error || `서버 오류 (${response.status})`);
+            const err = new Error('요청이 몰려 잠시 제한되었습니다(429). 약 30초~1분 뒤 다시 시도해주세요.');
+            err.isRateLimit = true;
+            throw err;
+          }
+
+          let result = null;
+          try {
+            result = await response.json();
+          } catch (_) {
+            result = {};
+          }
+
+          if (!response.ok) {
+            if (response.status >= 500 && serverErrorRetries < 2) {
+              serverErrorRetries++;
+              await new Promise(res => setTimeout(res, 2000 * serverErrorRetries));
+              continue;
+            }
+            throw new Error(result?.error || `서버 응답 오류 (${response.status})`);
           }
 
           const text = result?.text;
@@ -881,11 +907,11 @@ ${lengthGuide}
           }
           return text.replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
         } catch (err) {
-          if (attempt === maxRetries) {
+          if (err.isRateLimit || serverErrorRetries >= 2) {
             throw err;
           }
-          await new Promise(res => setTimeout(res, delay));
-          delay *= 2;
+          serverErrorRetries++;
+          await new Promise(res => setTimeout(res, 2000 * serverErrorRetries));
         }
       }
     }
@@ -898,14 +924,18 @@ ${lengthGuide}
       }
 
       const overlay = document.getElementById('singleLoadingOverlay');
+      const loadingText = document.getElementById('singleLoadingText');
       const btn = document.getElementById('generateSingleBtn');
+      loadingText.textContent = '나이스 기재 요령에 맞춰 문장을 생성하고 있습니다...';
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
       btn.disabled = true;
 
       try {
         const prompt = buildStudentPrompt(student);
-        const generated = await callGeminiWithBackoff(prompt);
+        const generated = await callGeminiWithBackoff(prompt, (statusMsg) => {
+          loadingText.textContent = statusMsg;
+        });
         student.opinion = generated;
         saveState();
         if (state.activeIndex === index) {
@@ -926,7 +956,7 @@ ${lengthGuide}
         }
       } catch (err) {
         console.error(err);
-        showToast('문장 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error');
+        showToast(err.message || '문장 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error', 4500);
       } finally {
         overlay.classList.add('hidden');
         overlay.classList.remove('flex');
@@ -1315,6 +1345,7 @@ ${lengthGuide}
       let completed = 0;
       let shortCount = 0;
       let failed = 0;
+      let stoppedByRateLimit = false;
       const total = targetIndices.length;
       const shortThreshold = Math.round(state.targetTotalChars * 0.7);
 
@@ -1335,7 +1366,9 @@ ${lengthGuide}
 
         try {
           const prompt = buildStudentPrompt(student);
-          const generated = await callGeminiWithBackoff(prompt);
+          const generated = await callGeminiWithBackoff(prompt, (statusMsg) => {
+            previewText.textContent = `${label}: ${statusMsg}`;
+          });
           student.opinion = generated;
           completed++;
           if (isKeywordInsufficient(student) || generated.length < shortThreshold) {
@@ -1350,10 +1383,18 @@ ${lengthGuide}
         } catch (err) {
           console.error(`Failed for student ${student.number}:`, err);
           failed++;
+          if (err.isRateLimit) {
+            stoppedByRateLimit = true;
+            statusLabel.textContent = '요청 한도 초과로 자동 중지됨';
+            previewText.textContent = '서버 요청이 몰려 잠시 제한되었습니다. 약 1분 뒤 다시 [일괄 생성 시작]을 눌러 이어서 진행해주세요.';
+            break;
+          }
         }
 
+        // 다음 학생 요청 전 2초 대기 (분당 요청 제한 방지)
         if (i < total - 1 && !batchAbortFlag) {
-          await new Promise(res => setTimeout(res, 350));
+          previewText.textContent = `다음 학생 준비 중... (안정적인 생성을 위해 2초 대기)`;
+          await new Promise(res => setTimeout(res, BATCH_REQUEST_DELAY_MS));
         }
       }
 
@@ -1363,7 +1404,9 @@ ${lengthGuide}
       progressBar.style.width = `${Math.round(((completed + failed) / total) * 100)}%`;
       counterLabel.textContent = `${completed + failed} / ${total}`;
 
-      if (batchAbortFlag) {
+      if (stoppedByRateLimit) {
+        showToast(`${completed}명 완료 후 요청 한도(429)로 일시 정지되었습니다. 1분 뒤 다시 시작해주세요.`, 'warning', 5000);
+      } else if (batchAbortFlag) {
         showToast(`${completed}명 생성 후 중지되었습니다.`, 'info');
       } else {
         const shortNote = shortCount > 0 ? ` (키워드 부족으로 짧게 생성된 학생 ${shortCount}명 포함)` : '';
