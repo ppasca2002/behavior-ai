@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>초등학교 6학년 행동발달 특성 키워드 정리 및 AI 종합의견 생성기</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) CDN -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Noto Sans KR', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .pill-btn {
+      transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+    }
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 좌측 타이틀 & 진행 현황 -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">6학년 행동발달 특성 키워드 & AI 종합의견 정리기</h1>
+            <p class="text-xs text-slate-500 hidden md:block">학생별 키워드 선택 후 마무리 버튼을 누르면 나이스 기재 요령에 맞춘 행동특성 초안이 자동 생성됩니다</p>
+          </div>
+        </div>
+
+        <!-- 진행 상황 배지 -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="keywordProgressBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            키워드: <strong id="keywordDoneCount" class="text-indigo-600">0</strong>/<span class="totalStudentSpan">25</span>명
+          </span>
+          <span id="opinionProgressBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            종합의견: <strong id="opinionDoneCount">0</strong>/<span class="totalStudentSpan">25</span>명
+          </span>
+        </div>
+      </div>
+
+      <!-- 우측 주요 실행 버튼 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="openRosterModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>명단 설정</span>
+        </button>
+
+        <button id="resetAllBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition" title="초기화 (전체 데이터 지우기)">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span class="hidden sm:inline">초기화</span>
+        </button>
+
+        <!-- 마무리 일괄 생성 버튼 -->
+        <button id="openBatchGenerateModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          <span>마무리: 전체 학생 행동특성 일괄 생성</span>
+        </button>
+
+        <!-- 엑셀 내보내기 버튼 -->
+        <button id="exportExcelBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 transition shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>엑셀(.xlsx) 내보내기</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 작업 공간 -->
+  <div class="flex-1 max-w-[1640px] w-full mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- 좌측 사이드바: 학생 명단 -->
+    <aside class="w-full lg:w-64 xl:w-72 shrink-0 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden lg:h-[calc(100vh-5.5rem)] lg:sticky lg:top-[4.75rem]">
+      <div class="p-3 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-700">학생 명단 (<span class="totalStudentSpan">25</span>명)</span>
+        <span class="text-[11px] text-slate-400">Alt + ←/→ 이동</span>
+      </div>
+
+      <!-- 이전/다음 학생 빠른 이동 -->
+      <div class="grid grid-cols-2 gap-1.5 p-2 border-b border-slate-100 bg-white">
+        <button id="prevStudentBtn" type="button" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>이전 학생</span>
+        </button>
+        <button id="nextStudentBtn" type="button" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 disabled:opacity-40 disabled:pointer-events-none transition">
+          <span>다음 학생</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 명단 스크롤 영역 -->
+      <div id="studentListContainer" class="flex-1 overflow-y-auto p-2 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-x-hidden"></div>
+    </aside>
+
+    <!-- 우측 메인 패널 -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4 pb-12">
+
+      <!-- 1. 현재 학생 정보 + 선택된 키워드 + 특이사항 메모 + AI 종합의견 편집기 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span id="activeStudentNumberBadge" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-base shadow-xs">
+              1번
+            </span>
+            <input
+              id="activeStudentNameInput"
+              type="text"
+              placeholder="학생 이름 입력"
+              class="w-40 sm:w-48 px-3 py-1.5 rounded-xl border border-slate-300 text-base font-bold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+            />
+            <span id="activeStudentTotalChip" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">
+              선택된 키워드: 0개
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button id="copyCurrentKeywordsBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <span>키워드 복사</span>
+            </button>
+            <button id="clearCurrentStudentBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
+              <span>현재 학생 초기화</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 선택된 키워드 트레이 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+            <span class="text-xs font-bold text-slate-700">선택된 행동발달 특성 키워드 (클릭 시 해제)</span>
+            <div class="flex items-center gap-2.5 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>학교생활</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>교우관계</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>인성</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span>교과학습</span>
+            </div>
+          </div>
+
+          <div id="selectedKeywordsTray" class="min-h-[48px] p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-slate-400">아래 영역에서 해당 학생에게 어울리는 키워드를 클릭해 선택해주세요.</span>
+          </div>
+
+          <!-- 직접 키워드 추가 바 -->
+          <div class="mt-2.5 flex items-center gap-1.5">
+            <select id="customKeywordCategorySelect" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="학교생활">학교생활</option>
+              <option value="교우관계">교우관계</option>
+              <option value="인성">인성</option>
+              <option value="교과학습">교과학습</option>
+            </select>
+            <input
+              id="customKeywordInput"
+              type="text"
+              placeholder="직접 키워드 추가 (예: 학급 문고 정리 담당, 줄넘기 급수제 도전)"
+              class="flex-1 min-w-0 px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button id="addCustomKeywordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition shrink-0">
+              + 추가
+            </button>
+          </div>
+        </div>
+
+        <!-- 하단 2단 분할 -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 pt-3 border-t border-slate-100">
+          <div class="xl:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="studentMemoInput" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span>특이사항 및 일화 메모 (비고)</span>
+              </label>
+              <span class="text-[11px] text-slate-400">AI 문장 생성 시 자연스럽게 반영</span>
+            </div>
+            <textarea
+              id="studentMemoInput"
+              rows="4"
+              placeholder="예: 1학기 학급 환경부장으로서 분리수거 구역을 매일 점검함. 수학 모둠 활동에서 어려워하는 친구에게 풀이 과정을 차근차근 설명해 줌."
+              class="flex-1 w-full p-3 rounded-xl border border-slate-300 bg-amber-50/20 text-xs sm:text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+            ></textarea>
+          </div>
+
+          <div class="xl:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+              <div class="flex items-center gap-2">
+                <label for="studentOpinionInput" class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>행동특성 및 종합의견 초안</span>
+                </label>
+                <span id="charCountBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                  공백 포함 0자 / 제외 0자 (목표 200~300자)
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="saveOpinionBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-2xs" title="수정한 내용 확정 저장">
+                  <span>수정 저장</span>
+                </button>
+                <button id="copyOpinionBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" title="나이스 붙여넣기용 문장 복사">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>문장 복사</span>
+                </button>
+                <button id="generateSingleBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-2xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span id="generateSingleBtnText">이 학생 생성</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 flex flex-col">
+              <textarea
+                id="studentOpinionInput"
+                rows="4"
+                placeholder="키워드를 선택한 뒤 '이 학생 생성' 또는 상단의 '마무리: 전체 학생 행동특성 일괄 생성' 버튼을 누르면 공백 포함 200~300자 내외의 나이스 기재용 문장이 생성됩니다. 생성 후 자유롭게 수정할 수 있습니다."
+                class="flex-1 w-full p-3 rounded-xl border border-indigo-200 bg-indigo-50/15 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"
+              ></textarea>
+
+              <div id="singleLoadingOverlay" class="hidden absolute inset-0 rounded-xl bg-white/80 backdrop-blur-[1px] items-center justify-center gap-2 text-xs font-bold text-indigo-700">
+                <svg class="animate-spin h-4 w-4 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>나이스 기재 요령에 맞춰 문장을 생성하고 있습니다...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 키워드 검색 및 영역 필터 바 -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="relative flex-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            id="keywordSearchInput"
+            type="text"
+            placeholder="키워드 빠른 검색 (예: 발표, 배려, 리더십, 끈기, 정리...)"
+            class="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" data-cat-filter="ALL" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white transition shrink-0">전체 영역 (4)</button>
+          <button type="button" data-cat-filter="학교생활" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition shrink-0">학교생활 (36)</button>
+          <button type="button" data-cat-filter="교우관계" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition shrink-0">교우관계 (35)</button>
+          <button type="button" data-cat-filter="인성" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 transition shrink-0">인성 (48)</button>
+          <button type="button" data-cat-filter="교과학습" class="cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 transition shrink-0">교과학습 (40)</button>
+        </div>
+      </section>
+
+      <!-- 3. 4개 카테고리 키워드 버튼 목록 -->
+      <div id="categoriesContainer" class="flex flex-col gap-4"></div>
+
+    </main>
+  </div>
+
+  <!-- 일괄 생성 모달 -->
+  <div id="batchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/60">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </span>
+          <h2 class="text-base font-bold text-slate-900">전체 학생 행동특성 및 종합의견 일괄 생성</h2>
+        </div>
+        <button id="closeBatchModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-slate-800">적용되는 나이스(NEIS) 기재 자동 생성 규칙:</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>분량 및 통합 서술:</strong> 연관된 키워드를 자연스럽게 엮어 공백 포함 <strong>200~300자</strong> 내외로 구성 (키워드가 적은 경우 있는 내용만으로 간결하게 작성)</li>
+            <li><strong>문체:</strong> 모든 문장 끝을 <strong>‘~함.’, ‘~임.’</strong> 명사형 종결 어미로 통일</li>
+            <li><strong>표현 순화:</strong> 외래어 우리말 순화, ‘아주/잘/매우’ 및 ‘훌륭한/멋진’ 등 주관적 수식어 배제</li>
+            <li><strong>일화 반영:</strong> 학생별 ‘특이사항 및 일화 메모’가 있으면 문맥에 자연스럽게 통합</li>
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="text-xs font-bold text-slate-700">생성 범위 선택</div>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="batchMode" value="missing" checked class="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
+            <div class="text-xs sm:text-sm">
+              <span class="font-bold text-slate-800">미작성 학생만 생성</span>
+              <span id="batchMissingCountText" class="text-slate-500 ml-1">(키워드·메모가 있는 미작성 0명)</span>
+            </div>
+          </label>
+          <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="radio" name="batchMode" value="all" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500" />
+            <div class="text-xs sm:text-sm">
+              <span class="font-bold text-slate-800">키워드·메모가 있는 전체 학생 다시 생성</span>
+              <span id="batchAllEligibleText" class="text-slate-500 ml-1">(대상 0명, 기존 초안 덮어쓰기)</span>
+            </div>
+          </label>
+        </div>
+
+        <div id="batchProgressSection" class="hidden flex-col gap-2 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+          <div class="flex items-center justify-between text-xs font-bold text-indigo-900">
+            <span id="batchStatusLabel">준비 중...</span>
+            <span id="batchCounterLabel">0 / 0</span>
+          </div>
+          <div class="w-full h-2.5 bg-indigo-100 rounded-full overflow-hidden">
+            <div id="batchProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="batchCurrentStudentPreview" class="text-[11px] text-indigo-700 truncate">잠시만 기다려주세요...</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="stopBatchBtn" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition">
+            일시 중지
+          </button>
+          <button id="cancelBatchModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            닫기
+          </button>
+          <button id="startBatchGenerateBtn" type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span>일괄 생성 시작</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 명단 설정 모달 -->
+  <div id="rosterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h2 class="text-base font-bold text-slate-900">학급 명단 설정 및 일괄 입력</h2>
+        <button id="closeRosterModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 flex flex-col gap-5">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="block text-xs font-bold text-slate-700 mb-2">방법 1. 학급 인원수로 자동 생성 (1번 ~ N번)</label>
+          <div class="flex items-center gap-2">
+            <input id="studentCountInput" type="number" min="1" max="60" value="25" class="w-24 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span class="text-sm text-slate-600">명</span>
+            <button id="applyCountBtn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
+              인원수 적용
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5">* 기존에 입력한 학생 데이터는 번호 기준으로 유지됩니다.</p>
+        </div>
+
+        <div>
+          <label for="bulkNamesTextarea" class="block text-xs font-bold text-slate-700 mb-1.5">방법 2. 이름 목록 붙여넣기 (엑셀 열 복사·붙여넣기 지원)</label>
+          <p class="text-[11px] text-slate-500 mb-2">한 줄에 한 명씩 입력하세요. (<code class="bg-slate-100 px-1 rounded">김민준</code> 또는 <code class="bg-slate-100 px-1 rounded">1 김민준</code> 형식 모두 자동 인식)</p>
+          <textarea
+            id="bulkNamesTextarea"
+            rows="6"
+            placeholder="김민준&#10;이서연&#10;박도윤&#10;최지우&#10;..."
+            class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          ></textarea>
+          <div class="mt-2 flex justify-end">
+            <button id="applyBulkNamesBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              명단 일괄 적용하기
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 확인 모달 -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 mb-2">확인</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mb-5 leading-relaxed">정말 진행하시겠습니까?</p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">취소</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 컨테이너 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 4개 영역 159개 키워드 마스터 데이터
+    // =========================================================================
+    const KEYWORD_CATEGORIES = [
+      {
+        id: '학교생활',
+        name: '학교생활',
+        theme: {
+          headerBg: 'bg-blue-50/80',
+          headerBorder: 'border-blue-200',
+          titleText: 'text-blue-900',
+          badgeBg: 'bg-blue-600',
+          pillSelected: 'bg-blue-600 text-white border-blue-600 font-semibold shadow-xs',
+          pillUnselected: 'bg-white text-slate-700 border-blue-200/80 hover:border-blue-400 hover:bg-blue-50/50',
+          chipBg: 'bg-blue-100 text-blue-800 border-blue-200'
+        },
+        keywords: [
+          '성실함', '책임감 있음', '예의바름', '맡은 업무 성실 수행', '규칙을 잘 지킴', '자기관리 잘함', '학급 역할 책임 수행',
+          '모범적임', '학급 일에 앞장섬', '부지런함', '생활 루틴 안정적', '행사 참여 적극적', '청소를 솔선수범함',
+          '안내사항 확인 꼼꼼', '정리정돈 잘함', '시간 약속 잘 지킴', '학급 분위기 정돈에 기여', '출결 관리 성실', '봉사활동 적극 참여',
+          '안전수칙 잘 지킴', '약속 이행 꾸준함', '준비물 관리 철저', '공동 공간 배려', '공용물품 관리 잘함', '이동수업 준비 빠름',
+          '인사를 잘함', '솔선수범함', '학급 회의 참여 적극적', '기본 생활습관 바름', '물건을 아껴 씀', '질서를 잘 지킴',
+          '분리수거 잘함', '급식 예절 바름', '교실 환경 가꿈', '온라인 예절 지킴', '행사 준비를 도움'
+        ]
+      },
+      {
+        id: '교우관계',
+        name: '교우관계',
+        theme: {
+          headerBg: 'bg-emerald-50/80',
+          headerBorder: 'border-emerald-200',
+          titleText: 'text-emerald-900',
+          badgeBg: 'bg-emerald-600',
+          pillSelected: 'bg-emerald-600 text-white border-emerald-600 font-semibold shadow-xs',
+          pillUnselected: 'bg-white text-slate-700 border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50/50',
+          chipBg: 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        },
+        keywords: [
+          '친화력 좋음', '리더십 있음', '두루 잘 어울림', '배려심 깊음', '사교적임', '상대 의견 존중', '친구들에게 신뢰받음',
+          '협력 잘함', '관계 형성 안정적', '경청을 잘함', '포용력 있음', '소외된 친구 챙김', '도움 제공을 잘함', '다름을 존중함',
+          '갈등 조절 잘함', '갈등 후 관계 회복 잘함', '모둠활동 조율', '팀원 격려', '협동 과제 기여', '칭찬을 잘함',
+          '도움 요청을 잘함', '공정하게 의견을 들음', '친구 장점 발견', '또래 상담 능력', '새 친구 적응 도움', '교우관계 원만',
+          '친절함', '유머러스함', '분위기 메이커', '먼저 다가감', '양보를 잘함', '다툼을 말로 해결함', '먼저 사과함',
+          '친구 고민을 들어줌', '역할을 고르게 나눔'
+        ]
+      },
+      {
+        id: '인성',
+        name: '인성',
+        theme: {
+          headerBg: 'bg-amber-50/80',
+          headerBorder: 'border-amber-200',
+          titleText: 'text-amber-900',
+          badgeBg: 'bg-amber-600',
+          pillSelected: 'bg-amber-500 text-white border-amber-500 font-semibold shadow-xs',
+          pillUnselected: 'bg-white text-slate-700 border-amber-200/80 hover:border-amber-400 hover:bg-amber-50/50',
+          chipBg: 'bg-amber-100 text-amber-900 border-amber-200'
+        },
+        keywords: [
+          '긍정적임', '차분함', '명랑함', '따뜻한 심성', '온화함', '꾸준히 노력함', '반듯한 심성', '솔직함', '끈기 있음',
+          '겸손함', '정직함', '문제를 차분히 해결', '자존감 높음', '감사 표현을 잘함', '감수성 풍부', '감사하는 태도', '여유로움',
+          '타인 입장 헤아림', '성숙함', '자기성찰 잘함', '도덕적임', '실수 후 회복 빠름', '감정 조절 안정적', '책임 있게 사과함',
+          '용기 있음', '공감 능력 뛰어남', '절제력 있음', '배움에 겸손함', '정의감 있음', '공정함', '조용함', '활발함', '밝음',
+          '쾌활함', '활기참', '웃음이 많음', '침착함', '자신감 있음', '참을성 있음', '신중함', '꼼꼼함', '의젓함', '열정적임',
+          '소신 있음', '잘못을 솔직히 인정함', '실패 후 다시 도전함', '고운 말을 씀', '어른을 공경함'
+        ]
+      },
+      {
+        id: '교과학습',
+        name: '교과학습',
+        theme: {
+          headerBg: 'bg-purple-50/80',
+          headerBorder: 'border-purple-200',
+          titleText: 'text-purple-900',
+          badgeBg: 'bg-purple-600',
+          pillSelected: 'bg-purple-600 text-white border-purple-600 font-semibold shadow-xs',
+          pillUnselected: 'bg-white text-slate-700 border-purple-200/80 hover:border-purple-400 hover:bg-purple-50/50',
+          chipBg: 'bg-purple-100 text-purple-800 border-purple-200'
+        },
+        keywords: [
+          '자기주도적임', '수업 태도 바름', '창의적임', '과제 성실히 수행', '호기심 많음', '발표력 우수', '포기하지 않음',
+          '탐구력 뛰어남', '질문을 잘함', '논리적으로 표현함', '관찰력 뛰어남', '학습계획 실천', '문제 해결 끈기', '독서를 즐김',
+          '분석적 사고', '계획적 학습', '필기 정리 체계적', '발표 준비 성실', '수행평가 준비 철저', '피드백 반영 빠름',
+          '모둠 과제 기여', '자료 조사 능동적', '개념 질문 적극적', '근거 들어 토론함', '탐구 주제 확장', '오답 분석 꼼꼼',
+          '논리적임', '문제 해결 능력', '주도적임', '계획적임', '집중력이 좋음', '틀린 이유를 설명함', '모르는 부분을 스스로 찾아봄',
+          '자료 출처를 확인함', '배운 내용을 생활과 연결', '독창적 아이디어', '글로 생각을 잘 표현함', '디지털 도구 활용 능숙',
+          '실험·관찰을 즐김', '친구에게 설명을 잘함'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'elem6_behavior_keywords_ai_v2';
+
+    let state = {
+      students: [],
+      activeIndex: 0,
+      searchQuery: '',
+      categoryFilter: 'ALL'
+    };
+
+    let isBatchRunning = false;
+    let batchAbortFlag = false;
+
+    function createDefaultStudent(num, name = '') {
+      return {
+        number: num,
+        name: name,
+        selected: {
+          '학교생활': [],
+          '교우관계': [],
+          '인성': [],
+          '교과학습': []
+        },
+        memo: '',
+        opinion: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('elem6_behavior_keywords_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.students) && parsed.students.length > 0) {
+            state.students = parsed.students.map((s, idx) => ({
+              number: s.number || idx + 1,
+              name: s.name || '',
+              selected: {
+                '학교생활': Array.isArray(s.selected?.['학교생활']) ? s.selected['학교생활'] : [],
+                '교우관계': Array.isArray(s.selected?.['교우관계']) ? s.selected['교우관계'] : [],
+                '인성': Array.isArray(s.selected?.['인성']) ? s.selected['인성'] : [],
+                '교과학습': Array.isArray(s.selected?.['교과학습']) ? s.selected['교과학습'] : []
+              },
+              memo: s.memo || '',
+              opinion: s.opinion || ''
+            }));
+            state.activeIndex = Math.min(Math.max(0, parsed.activeIndex || 0), state.students.length - 1);
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
+      }
+      state.students = Array.from({ length: 25 }, (_, i) => createDefaultStudent(i + 1));
+      state.activeIndex = 0;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          students: state.students,
+          activeIndex: state.activeIndex
+        }));
+      } catch (err) {
+        console.error('Failed to save state:', err);
+      }
+    }
+
+    function getActiveStudent() {
+      return state.students[state.activeIndex];
+    }
+
+    function getStudentTotalKeywords(student) {
+      return KEYWORD_CATEGORIES.reduce((sum, cat) => sum + (student.selected[cat.id]?.length || 0), 0);
+    }
+
+    function hasStudentInput(student) {
+      return getStudentTotalKeywords(student) > 0 || (student.memo && student.memo.trim().length > 0);
+    }
+
+    function isKeywordInsufficient(student) {
+      const kwCount = getStudentTotalKeywords(student);
+      const hasMemo = (student.memo || '').trim().length > 0;
+      return kwCount <= 3 && !hasMemo;
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = 'success', duration = 2800) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass =
+        type === 'error'
+          ? 'bg-rose-600'
+          : type === 'warning'
+            ? 'bg-amber-600'
+            : type === 'info'
+              ? 'bg-slate-800'
+              : 'bg-emerald-600';
+      toast.className = `${bgClass} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const okBtn = document.getElementById('confirmOkBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 4. Netlify 서버 프록시 호출 (API 키 노출 없음)
+    // =========================================================================
+    const SYSTEM_INSTRUCTION = `당신은 대한민국 초등학교 6학년 담임교사로서 학교생활기록부 '행동특성 및 종합의견'을 작성하는 교육 전문가입니다.
+제시된 학생의 영역별 행동발달 키워드와 특이사항 메모를 바탕으로 아래 규칙을 엄격히 준수하여 완성된 한 단락의 글을 작성하세요.
+
+[필수 작성 규칙]
+1. 키워드의 유기적 결합 (매우 중요): 제시된 키워드를 하나씩 쪼개어 기계적으로 나열('~함. ~함. ~함.' 식의 1키워드 1문장 나열)하지 말 것. 성격·태도·행동·학습 특성 등 서로 연관되는 키워드들을 하나의 문장 안에 자연스럽게 녹여 엮어서(예: '차분하고 성실한 태도로 학급 규칙을 준수하며 맡은 역할을 끝까지 수행함.') 매끄럽고 입체적인 3~4개의 문장으로 구성할 것.
+2. 분량 조절 원칙:
+   - 키워드나 특이사항 메모가 충분할 때는 공백 포함 **200자 이상 300자 이하**로 맞출 것.
+   - 단, 제시된 키워드 수가 1~3개 내외로 적고 특이사항 메모도 없는 경우에는 글자수를 채우기 위해 근거 없는 내용을 지어내거나 억지로 늘리지 말고, **제시된 키워드 내용만 반영하여 1~2문장으로 간결하고 담백하게 작성**할 것.
+3. 종결 어미 통일: 모든 문장은 반드시 **'~함.'** 또는 **'~임.'** 형태의 명사형 종결 어미로 끝낼 것. ('~합니다.', '~했다.', '~이다.' 등 절대 사용 금지)
+4. 외래어 순화: 입력된 키워드에 외래어(예: 리더십, 루틴, 분위기 메이커, 피드백, 디지털, 유머러스함 등)가 있더라도 출력 문장에서는 반드시 자연스러운 우리말 표현(예: 지도력, 생활 습관, 학급 분위기를 밝게 이끄는 역할, 조언, 정보화 기기, 재치 있는 말 등)으로 순화하여 쓸 것.
+5. 수식어 최소화: **'아주', '잘', '매우', '정말', '상당히'**와 같은 정도 부사 및 불필요한 수식어를 최소화할 것. (예: '규칙을 잘 지킴' → '학급 규칙을 성실히 준수함', '경청을 잘함' → '친구들의 이야기를 귀 기울여 들음')
+6. 주관적·가치판단 표현 금지: **'훌륭한', '멋진', '뛰어난', '우수한', '완벽한', '탁월한'** 등의 주관적·추상적 찬사를 삼가고, 학교 현장에서 관찰된 구체적인 행동과 태도 중심으로 담백하고 객관적으로 서술할 것.
+7. 특이사항 메모 반영: '특이사항 및 일화 메모' 내용이 있다면 해당 구체적 일화나 역할을 관련 키워드와 엮어 문맥 속에 자연스럽게 통합할 것.
+8. 출력 형식: 인사말, 제목, 글자수 표기, 따옴표, 부가 설명 없이 **오직 행동특성 및 종합의견 본문 텍스트만** 출력할 것.`;
+
+    function buildStudentPrompt(student) {
+      const schoolLife = student.selected['학교생활'].join(', ') || '없음';
+      const peerRel = student.selected['교우관계'].join(', ') || '없음';
+      const personality = student.selected['인성'].join(', ') || '없음';
+      const academics = student.selected['교과학습'].join(', ') || '없음';
+      const memo = (student.memo || '').trim() || '없음';
+      const insufficient = isKeywordInsufficient(student);
+
+      const lengthGuide = insufficient
+        ? '※ 현재 선택된 키워드가 적으므로 없는 내용을 지어내지 말고, 제시된 키워드만 자연스럽게 묶어 1~2문장으로 짧게 작성하세요.'
+        : '※ 연관된 키워드끼리 한 문장 안에 자연스럽게 엮어 공백 포함 200~300자 내외의 완성된 한 단락으로 작성하세요.';
+
+      return `다음 초등학교 6학년 학생의 관찰 기록을 바탕으로 '행동특성 및 종합의견'을 작성해 주세요.
+
+- 학교생활 키워드: ${schoolLife}
+- 교우관계 키워드: ${peerRel}
+- 인성 키워드: ${personality}
+- 교과학습 키워드: ${academics}
+- 특이사항 및 일화 메모: ${memo}
+
+${lengthGuide}
+※ 반드시 '~함.'/'~임.' 종결 어미, 외래어 순화, '아주/잘/매우' 및 '훌륭한/멋진' 등 주관적 수식어 배제 규칙을 지켜 본문만 출력하세요.`;
+    }
+
+    async function callGeminiWithBackoff(userPrompt, maxRetries = 4) {
+      let delay = 1000;
+
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch('/.netlify/functions/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userPrompt,
+              systemInstruction: SYSTEM_INSTRUCTION
+            })
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+              await new Promise(res => setTimeout(res, delay));
+              delay *= 2;
+              continue;
+            }
+            throw new Error(result?.error || `서버 오류 (${response.status})`);
+          }
+
+          const text = result?.text;
+          if (!text) {
+            throw new Error('응답 텍스트가 비어 있습니다.');
+          }
+          return text.replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
+        } catch (err) {
+          if (attempt === maxRetries) {
+            throw err;
+          }
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function generateForSingleStudent(index) {
+      const student = state.students[index];
+      if (!hasStudentInput(student)) {
+        showToast('먼저 키워드를 1개 이상 선택하거나 특이사항 메모를 입력해주세요.', 'error');
+        return;
+      }
+
+      const overlay = document.getElementById('singleLoadingOverlay');
+      const btn = document.getElementById('generateSingleBtn');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      btn.disabled = true;
+
+      try {
+        const prompt = buildStudentPrompt(student);
+        const generated = await callGeminiWithBackoff(prompt);
+        student.opinion = generated;
+        saveState();
+        if (state.activeIndex === index) {
+          renderActiveStudentPanel();
+        }
+        renderStudentSidebar();
+        renderHeaderProgress();
+
+        if (isKeywordInsufficient(student) || generated.length < 180) {
+          showToast(
+            `${student.number}번 ${student.name || ''} 학생: 키워드가 부족해서 문장이 짧게 만들어졌습니다.`,
+            'warning',
+            3800
+          );
+        } else {
+          showToast(`${student.number}번 ${student.name || ''} 학생의 행동특성 초안이 생성되었습니다.`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('문장 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'error');
+      } finally {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 5. UI 렌더링 및 이벤트 처리
+    // =========================================================================
+    function renderAll() {
+      renderHeaderProgress();
+      renderStudentSidebar();
+      renderActiveStudentPanel();
+      renderSelectedTray();
+      renderCategories();
+      saveState();
+    }
+
+    function renderHeaderProgress() {
+      const total = state.students.length;
+      const kwDone = state.students.filter(s => getStudentTotalKeywords(s) > 0).length;
+      const opDone = state.students.filter(s => (s.opinion || '').trim().length > 0).length;
+
+      document.getElementById('keywordDoneCount').textContent = kwDone;
+      document.getElementById('opinionDoneCount').textContent = opDone;
+      document.querySelectorAll('.totalStudentSpan').forEach(el => {
+        el.textContent = total;
+      });
+    }
+
+    function renderStudentSidebar() {
+      const container = document.getElementById('studentListContainer');
+      container.innerHTML = '';
+
+      state.students.forEach((student, index) => {
+        const isActive = index === state.activeIndex;
+        const kwCount = getStudentTotalKeywords(student);
+        const hasOpinion = (student.opinion || '').trim().length > 0;
+        const displayName = student.name.trim() ? `${student.number}번 ${student.name.trim()}` : `${student.number}번`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `shrink-0 lg:w-full flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition border ${
+          isActive
+            ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs'
+            : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50 font-medium'
+        }`;
+
+        const kwBadgeClass = isActive
+          ? 'bg-white/20 text-white'
+          : kwCount > 0
+            ? 'bg-slate-100 text-slate-700 font-semibold'
+            : 'bg-slate-50 text-slate-400';
+
+        const aiDot = hasOpinion
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
+              isActive ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-100 text-emerald-700'
+            }" title="행동특성 초안 작성 완료">AI완</span>`
+          : '';
+
+        btn.innerHTML = `
+          <span class="truncate">${displayName}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            ${aiDot}
+            <span class="px-2 py-0.5 rounded-full text-[11px] ${kwBadgeClass}">${kwCount}개</span>
+          </div>
+        `;
+
+        btn.onclick = () => {
+          state.activeIndex = index;
+          renderAll();
+        };
+
+        container.appendChild(btn);
+      });
+
+      document.getElementById('prevStudentBtn').disabled = state.activeIndex === 0;
+      document.getElementById('nextStudentBtn').disabled = state.activeIndex === state.students.length - 1;
+
+      const activeEl = container.children[state.activeIndex];
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    }
+
+    function updateCharCountDisplay(text) {
+      const withSpaces = text.length;
+      const withoutSpaces = text.replace(/\s/g, '').length;
+      const badge = document.getElementById('charCountBadge');
+
+      if (withSpaces === 0) {
+        badge.textContent = `공백 포함 0자 / 제외 0자 (목표 200~300자)`;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200';
+      } else if (withSpaces >= 190 && withSpaces <= 315) {
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 200~300자)`;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (withSpaces < 190) {
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (키워드 부족·짧은 문장)`;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      } else {
+        badge.textContent = `공백 포함 ${withSpaces}자 / 제외 ${withoutSpaces}자 (목표 200~300자)`;
+        badge.className = 'inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+      }
+    }
+
+    function renderActiveStudentPanel() {
+      const student = getActiveStudent();
+      const totalCount = getStudentTotalKeywords(student);
+
+      document.getElementById('activeStudentNumberBadge').textContent = `${student.number}번`;
+      document.getElementById('activeStudentNameInput').value = student.name;
+      document.getElementById('activeStudentTotalChip').textContent = `선택된 키워드: ${totalCount}개`;
+      document.getElementById('studentMemoInput').value = student.memo || '';
+      document.getElementById('studentOpinionInput').value = student.opinion || '';
+      document.getElementById('generateSingleBtnText').textContent = (student.opinion || '').trim() ? '다시 생성' : '이 학생 생성';
+
+      updateCharCountDisplay(student.opinion || '');
+    }
+
+    function renderSelectedTray() {
+      const student = getActiveStudent();
+      const tray = document.getElementById('selectedKeywordsTray');
+      tray.innerHTML = '';
+
+      let hasAny = false;
+
+      KEYWORD_CATEGORIES.forEach(cat => {
+        const selectedList = student.selected[cat.id] || [];
+        selectedList.forEach(kw => {
+          hasAny = true;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition hover:opacity-85 ${cat.theme.chipBg}`;
+          chip.title = `[${cat.name}] 클릭하여 해제`;
+          chip.innerHTML = `<span>${kw}</span><span class="text-[11px] opacity-70 font-bold">×</span>`;
+          chip.onclick = () => toggleKeyword(cat.id, kw);
+          tray.appendChild(chip);
+        });
+      });
+
+      if (!hasAny) {
+        tray.innerHTML = `<span class="text-xs text-slate-400">아래 영역에서 해당 학생에게 어울리는 키워드를 클릭해 선택해주세요.</span>`;
+      }
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = '';
+      const student = getActiveStudent();
+      const query = state.searchQuery.trim().toLowerCase();
+
+      KEYWORD_CATEGORIES.forEach(cat => {
+        if (state.categoryFilter !== 'ALL' && state.categoryFilter !== cat.id) {
+          return;
+        }
+
+        const selectedInCat = student.selected[cat.id] || [];
+        const allKeywordsInCat = Array.from(new Set([...cat.keywords, ...selectedInCat]));
+        const filteredKeywords = query
+          ? allKeywordsInCat.filter(kw => kw.toLowerCase().includes(query))
+          : allKeywordsInCat;
+
+        if (query && filteredKeywords.length === 0) {
+          return;
+        }
+
+        const section = document.createElement('section');
+        section.className = 'bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden';
+
+        section.innerHTML = `
+          <div class="px-4 py-2.5 border-b ${cat.theme.headerBg} ${cat.theme.headerBorder} flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${cat.theme.badgeBg}"></span>
+              <h3 class="text-sm sm:text-base font-bold ${cat.theme.titleText}">${cat.name}</h3>
+              <span class="text-xs text-slate-500 font-medium">(${filteredKeywords.length}개)</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/90 ${cat.theme.titleText} border ${cat.theme.headerBorder}">
+              선택됨: ${selectedInCat.length}개
+            </span>
+          </div>
+          <div class="p-3.5 sm:p-4 flex flex-wrap gap-2" data-keyword-grid="${cat.id}"></div>
+        `;
+
+        const grid = section.querySelector(`[data-keyword-grid="${cat.id}"]`);
+
+        filteredKeywords.forEach(kw => {
+          const isSelected = selectedInCat.includes(kw);
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `pill-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm border ${
+            isSelected ? cat.theme.pillSelected : cat.theme.pillUnselected
+          }`;
+
+          pill.innerHTML = isSelected
+            ? `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>${kw}</span>`
+            : `<span>${kw}</span>`;
+
+          pill.onclick = () => toggleKeyword(cat.id, kw);
+          grid.appendChild(pill);
+        });
+
+        container.appendChild(section);
+      });
+
+      if (container.children.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            '<span class="font-bold text-slate-700">${state.searchQuery}</span>'에 해당하는 키워드가 없습니다.
+          </div>
+        `;
+      }
+    }
+
+    function toggleKeyword(categoryId, keyword) {
+      const student = getActiveStudent();
+      const list = student.selected[categoryId];
+      const idx = list.indexOf(keyword);
+
+      if (idx > -1) {
+        list.splice(idx, 1);
+      } else {
+        list.push(keyword);
+      }
+
+      renderHeaderProgress();
+      renderStudentSidebar();
+      renderActiveStudentPanel();
+      renderSelectedTray();
+      renderCategories();
+      saveState();
+    }
+
+    function addCustomKeyword() {
+      const catId = document.getElementById('customKeywordCategorySelect').value;
+      const input = document.getElementById('customKeywordInput');
+      const val = input.value.trim();
+
+      if (!val) {
+        showToast('추가할 키워드 내용을 입력해주세요.', 'error');
+        input.focus();
+        return;
+      }
+
+      const student = getActiveStudent();
+      if (!student.selected[catId].includes(val)) {
+        student.selected[catId].push(val);
+        showToast(`[${catId}] '${val}' 키워드가 추가되었습니다.`);
+      } else {
+        showToast('이미 선택된 키워드입니다.', 'info');
+      }
+
+      input.value = '';
+      renderAll();
+    }
+
+    function openBatchModal() {
+      const eligible = state.students.filter(hasStudentInput);
+      const missing = eligible.filter(s => !(s.opinion || '').trim());
+
+      document.getElementById('batchMissingCountText').textContent = `(키워드·메모가 있는 미작성 ${missing.length}명)`;
+      document.getElementById('batchAllEligibleText').textContent = `(대상 ${eligible.length}명, 기존 초안 덮어쓰기)`;
+
+      document.getElementById('batchProgressSection').classList.add('hidden');
+      document.getElementById('batchProgressSection').classList.remove('flex');
+      document.getElementById('startBatchGenerateBtn').classList.remove('hidden');
+      document.getElementById('stopBatchBtn').classList.add('hidden');
+
+      const modal = document.getElementById('batchModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    async function runBatchGeneration() {
+      if (isBatchRunning) return;
+
+      const mode = document.querySelector('input[name="batchMode"]:checked')?.value || 'missing';
+      const targetIndices = [];
+
+      state.students.forEach((student, idx) => {
+        if (!hasStudentInput(student)) return;
+        if (mode === 'missing' && (student.opinion || '').trim().length > 0) return;
+        targetIndices.push(idx);
+      });
+
+      if (targetIndices.length === 0) {
+        showToast('생성할 대상 학생이 없습니다. 먼저 학생별 키워드를 선택해주세요.', 'info');
+        return;
+      }
+
+      isBatchRunning = true;
+      batchAbortFlag = false;
+
+      const progressSec = document.getElementById('batchProgressSection');
+      const statusLabel = document.getElementById('batchStatusLabel');
+      const counterLabel = document.getElementById('batchCounterLabel');
+      const progressBar = document.getElementById('batchProgressBar');
+      const previewText = document.getElementById('batchCurrentStudentPreview');
+      const startBtn = document.getElementById('startBatchGenerateBtn');
+      const stopBtn = document.getElementById('stopBatchBtn');
+
+      progressSec.classList.remove('hidden');
+      progressSec.classList.add('flex');
+      startBtn.classList.add('hidden');
+      stopBtn.classList.remove('hidden');
+
+      let completed = 0;
+      let shortCount = 0;
+      let failed = 0;
+      const total = targetIndices.length;
+
+      for (let i = 0; i < total; i++) {
+        if (batchAbortFlag) {
+          statusLabel.textContent = '사용자에 의해 일시 중지됨';
+          break;
+        }
+
+        const studentIdx = targetIndices[i];
+        const student = state.students[studentIdx];
+        const label = `${student.number}번 ${student.name || ''}`.trim();
+
+        statusLabel.textContent = `생성 중: ${label}`;
+        counterLabel.textContent = `${i} / ${total}`;
+        progressBar.style.width = `${Math.round((i / total) * 100)}%`;
+        previewText.textContent = `${label} 학생의 키워드와 메모를 바탕으로 문장을 구성하고 있습니다...`;
+
+        try {
+          const prompt = buildStudentPrompt(student);
+          const generated = await callGeminiWithBackoff(prompt);
+          student.opinion = generated;
+          completed++;
+          if (isKeywordInsufficient(student) || generated.length < 180) {
+            shortCount++;
+          }
+          saveState();
+          renderStudentSidebar();
+          renderHeaderProgress();
+          if (state.activeIndex === studentIdx) {
+            renderActiveStudentPanel();
+          }
+        } catch (err) {
+          console.error(`Failed for student ${student.number}:`, err);
+          failed++;
+        }
+
+        if (i < total - 1 && !batchAbortFlag) {
+          await new Promise(res => setTimeout(res, 350));
+        }
+      }
+
+      isBatchRunning = false;
+      stopBtn.classList.add('hidden');
+      startBtn.classList.remove('hidden');
+      progressBar.style.width = `${Math.round(((completed + failed) / total) * 100)}%`;
+      counterLabel.textContent = `${completed + failed} / ${total}`;
+
+      if (batchAbortFlag) {
+        showToast(`${completed}명 생성 후 중지되었습니다.`, 'info');
+      } else {
+        const shortNote = shortCount > 0 ? ` (키워드 부족으로 짧게 생성된 학생 ${shortCount}명 포함)` : '';
+        statusLabel.textContent = '일괄 생성 완료!';
+        previewText.textContent = `총 ${completed}명의 행동특성 및 종합의견 초안 작성이 완료되었습니다.${shortNote}${failed > 0 ? ` (실패 ${failed}명)` : ''}`;
+        showToast(
+          `총 ${completed}명의 행동특성 생성 완료!${shortNote}`,
+          shortCount > 0 ? 'warning' : 'success',
+          3800
+        );
+      }
+
+      const eligible = state.students.filter(hasStudentInput);
+      const missing = eligible.filter(s => !(s.opinion || '').trim());
+      document.getElementById('batchMissingCountText').textContent = `(키워드·메모가 있는 미작성 ${missing.length}명)`;
+      document.getElementById('batchAllEligibleText').textContent = `(대상 ${eligible.length}명, 기존 초안 덮어쓰기)`;
+    }
+
+    function exportToExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.', 'error');
+        return;
+      }
+
+      const rows = state.students.map(student => {
+        const schoolLife = (student.selected['학교생활'] || []).join(', ');
+        const peerRel = (student.selected['교우관계'] || []).join(', ');
+        const personality = (student.selected['인성'] || []).join(', ');
+        const academics = (student.selected['교과학습'] || []).join(', ');
+
+        const allCombined = [schoolLife, peerRel, personality, academics]
+          .filter(str => str.length > 0)
+          .join(', ');
+
+        const opinionText = (student.opinion || '').trim();
+        const charsWithSpace = opinionText.length;
+        const charsWithoutSpace = opinionText.replace(/\s/g, '').length;
+
+        return {
+          '번호': student.number,
+          '이름': student.name.trim(),
+          '학교생활': schoolLife,
+          '교우관계': peerRel,
+          '인성': personality,
+          '교과학습': academics,
+          '전체 키워드 통합': allCombined,
+          '특이사항(비고)': (student.memo || '').trim(),
+          '행동특성 및 종합의견': opinionText,
+          '글자수(공백포함)': charsWithSpace,
+          '글자수(공백제외)': charsWithoutSpace
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(rows);
+      worksheet['!cols'] = [
+        { wch: 7 }, { wch: 12 }, { wch: 30 }, { wch: 30 }, { wch: 30 },
+        { wch: 30 }, { wch: 50 }, { wch: 32 }, { wch: 72 }, { wch: 16 }, { wch: 16 }
+      ];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, '6학년_행동특성_종합의견');
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const filename = `6학년_행동발달특성_종합의견_${yyyy}-${mm}-${dd}.xlsx`;
+
+      XLSX.writeFile(workbook, filename);
+      showToast(`'${filename}' 파일이 다운로드되었습니다!`);
+    }
+
+    function applyStudentCount(newCount) {
+      const count = Math.min(Math.max(1, parseInt(newCount, 10) || 25), 60);
+      const updated = [];
+      for (let i = 0; i < count; i++) {
+        if (state.students[i]) {
+          updated.push({ ...state.students[i], number: i + 1 });
+        } else {
+          updated.push(createDefaultStudent(i + 1));
+        }
+      }
+      state.students = updated;
+      state.activeIndex = Math.min(state.activeIndex, state.students.length - 1);
+      renderAll();
+      showToast(`학급 인원이 ${count}명으로 설정되었습니다.`);
+    }
+
+    function applyBulkNames(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+
+      if (lines.length === 0) {
+        showToast('입력된 학생 이름이 없습니다.', 'error');
+        return;
+      }
+
+      const updated = lines.map((line, idx) => {
+        const match = line.match(/^(\d+)\s*(?:번|[.)\-\t])?\s*(.+)$/);
+        const num = match ? parseInt(match[1], 10) : idx + 1;
+        const name = match ? match[2].trim() : line;
+
+        const existing = state.students.find(s => s.number === num) || state.students[idx];
+        if (existing) {
+          return { ...existing, number: num, name: name };
+        }
+        return createDefaultStudent(num, name);
+      });
+
+      state.students = updated;
+      state.activeIndex = 0;
+      renderAll();
+      showToast(`총 ${updated.length}명의 학생 명단이 적용되었습니다.`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      document.getElementById('activeStudentNameInput').addEventListener('input', (e) => {
+        const student = getActiveStudent();
+        student.name = e.target.value;
+        renderStudentSidebar();
+        saveState();
+      });
+
+      document.getElementById('studentMemoInput').addEventListener('input', (e) => {
+        const student = getActiveStudent();
+        student.memo = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('studentOpinionInput').addEventListener('input', (e) => {
+        const student = getActiveStudent();
+        student.opinion = e.target.value;
+        updateCharCountDisplay(student.opinion);
+        renderStudentSidebar();
+        renderHeaderProgress();
+        saveState();
+      });
+
+      document.getElementById('generateSingleBtn').addEventListener('click', () => {
+        generateForSingleStudent(state.activeIndex);
+      });
+
+      document.getElementById('saveOpinionBtn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        student.opinion = document.getElementById('studentOpinionInput').value;
+        saveState();
+        renderStudentSidebar();
+        renderHeaderProgress();
+        showToast(`${student.number}번 ${student.name || ''} 학생의 수정된 문장이 저장되었습니다.`);
+      });
+
+      document.getElementById('copyOpinionBtn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        const text = (student.opinion || '').trim();
+        if (!text) {
+          showToast('복사할 행동특성 문장이 없습니다.', 'error');
+          return;
+        }
+        copyTextToClipboard(text, `${student.number}번 학생의 행동특성 문장이 복사되었습니다.`);
+      });
+
+      document.getElementById('copyCurrentKeywordsBtn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        const all = KEYWORD_CATEGORIES.flatMap(cat => student.selected[cat.id] || []);
+        if (all.length === 0) {
+          showToast('복사할 선택 키워드가 없습니다.', 'error');
+          return;
+        }
+        copyTextToClipboard(all.join(', '), `${student.number}번 학생의 키워드(${all.length}개)가 복사되었습니다.`);
+      });
+
+      document.getElementById('clearCurrentStudentBtn').addEventListener('click', () => {
+        const student = getActiveStudent();
+        openConfirmModal(
+          `${student.number}번 학생 초기화`,
+          `${student.number}번 ${student.name || ''} 학생의 선택된 키워드, 메모, 종합의견 초안을 모두 비우시겠습니까?`,
+          () => {
+            student.selected = {
+              '학교생활': [],
+              '교우관계': [],
+              '인성': [],
+              '교과학습': []
+            };
+            student.memo = '';
+            student.opinion = '';
+            renderAll();
+            showToast(`${student.number}번 학생의 데이터가 초기화되었습니다.`, 'info');
+          }
+        );
+      });
+
+      document.getElementById('prevStudentBtn').addEventListener('click', () => {
+        if (state.activeIndex > 0) {
+          state.activeIndex--;
+          renderAll();
+        }
+      });
+
+      document.getElementById('nextStudentBtn').addEventListener('click', () => {
+        if (state.activeIndex < state.students.length - 1) {
+          state.activeIndex++;
+          renderAll();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (state.activeIndex > 0) {
+            state.activeIndex--;
+            renderAll();
+          }
+        } else if (e.altKey && e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (state.activeIndex < state.students.length - 1) {
+            state.activeIndex++;
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById('addCustomKeywordBtn').addEventListener('click', addCustomKeyword);
+      document.getElementById('customKeywordInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustomKeyword();
+        }
+      });
+
+      const searchInput = document.getElementById('keywordSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        renderCategories();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderCategories();
+      });
+
+      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.categoryFilter = btn.dataset.catFilter;
+          document.querySelectorAll('.cat-filter-btn').forEach(b => {
+            if (b.dataset.catFilter === state.categoryFilter) {
+              b.className = 'cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white transition shrink-0';
+            } else {
+              const cat = b.dataset.catFilter;
+              const styleMap = {
+                'ALL': 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+                '학교생활': 'bg-blue-50 text-blue-700 hover:bg-blue-100',
+                '교우관계': 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100',
+                '인성': 'bg-amber-50 text-amber-700 hover:bg-amber-100',
+                '교과학습': 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+              };
+              b.className = `cat-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${styleMap[cat]}`;
+            }
+          });
+          renderCategories();
+        });
+      });
+
+      const batchModal = document.getElementById('batchModal');
+      document.getElementById('openBatchGenerateModalBtn').addEventListener('click', openBatchModal);
+
+      const closeBatch = () => {
+        if (isBatchRunning) {
+          showToast('일괄 생성이 진행 중입니다. 중지 후 닫아주세요.', 'info');
+          return;
+        }
+        batchModal.classList.add('hidden');
+        batchModal.classList.remove('flex');
+      };
+
+      document.getElementById('closeBatchModalBtn').addEventListener('click', closeBatch);
+      document.getElementById('cancelBatchModalBtn').addEventListener('click', closeBatch);
+      document.getElementById('startBatchGenerateBtn').addEventListener('click', runBatchGeneration);
+      document.getElementById('stopBatchBtn').addEventListener('click', () => {
+        batchAbortFlag = true;
+      });
+
+      const rosterModal = document.getElementById('rosterModal');
+      document.getElementById('openRosterModalBtn').addEventListener('click', () => {
+        document.getElementById('studentCountInput').value = state.students.length;
+        document.getElementById('bulkNamesTextarea').value = state.students
+          .map(s => (s.name ? `${s.number} ${s.name}` : ''))
+          .filter(Boolean)
+          .join('\n');
+        rosterModal.classList.remove('hidden');
+        rosterModal.classList.add('flex');
+      });
+
+      document.getElementById('closeRosterModalBtn').addEventListener('click', () => {
+        rosterModal.classList.add('hidden');
+        rosterModal.classList.remove('flex');
+      });
+
+      rosterModal.addEventListener('click', (e) => {
+        if (e.target === rosterModal) {
+          rosterModal.classList.add('hidden');
+          rosterModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('applyCountBtn').addEventListener('click', () => {
+        applyStudentCount(document.getElementById('studentCountInput').value);
+        rosterModal.classList.add('hidden');
+        rosterModal.classList.remove('flex');
+      });
+
+      document.getElementById('applyBulkNamesBtn').addEventListener('click', () => {
+        applyBulkNames(document.getElementById('bulkNamesTextarea').value);
+        rosterModal.classList.add('hidden');
+        rosterModal.classList.remove('flex');
+      });
+
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        openConfirmModal(
+          '초기화 (전체 데이터 지우기)',
+          '모든 학생의 선택 키워드, 특이사항 메모, 생성된 종합의견을 모두 지우시겠습니까?',
+          () => {
+            state.students.forEach(s => {
+              s.selected = {
+                '학교생활': [],
+                '교우관계': [],
+                '인성': [],
+                '교과학습': []
+              };
+              s.memo = '';
+              s.opinion = '';
+            });
+            renderAll();
+            showToast('전체 학생 데이터가 초기화되었습니다.', 'info');
+          }
+        );
+      });
+
+      document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+    });
+  </script>
+</body>
+</html>
