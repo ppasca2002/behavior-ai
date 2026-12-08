@@ -1,24 +1,41 @@
 const MODEL_CANDIDATES = [
-  // 1순위: 표준 Gemini 모델 (총 100건 / 분당 5회)
-  "gemini-4-hydrogen",
+  // 검증된 고속 모델 우선 배치 (총 1,080건 무료)
   "gemini-3.6-flash",
   "gemini-3.8-flash",
   "gemini-3-flash-preview",
-  "gemini-robotics-er-2-preview",
-  // 2순위: 대용량 무료 Flash Lite 모델 (총 1,000건 / 분당 15회)
   "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite"
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen"
 ];
+
+async function callGemini(apiUrl, payload, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal
+    });
+    const data = await response.json();
+    return { ok: response.ok, status: response.status, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export default async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
+  const startTime = Date.now();
+
   try {
     const { userPrompt, systemInstruction, passcode } = await req.json();
 
-    // 1. 동료 교사 공용 비밀번호 검증 (Netlify 환경변수 ACCESS_PASSCODE 사용)
+    // 1. 동료 교사 공용 비밀번호 검증
     const serverPasscode = process.env.ACCESS_PASSCODE;
     if (serverPasscode && passcode !== serverPasscode) {
       return new Response(
@@ -27,7 +44,7 @@ export default async (req) => {
       );
     }
 
-    // 2. Netlify 환경변수에서 Gemini API 키 불러오기
+    // 2. Gemini API 키 확인
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(
@@ -36,66 +53,53 @@ export default async (req) => {
       );
     }
 
-    const basePayload = {
+    // 콘솔에서 4.62초 만에 정상 동작이 검증된 순수 표준 페이로드
+    const cleanPayload = {
       contents: [{ parts: [{ text: userPrompt }] }],
       systemInstruction: {
         parts: [{ text: systemInstruction }]
       },
       generationConfig: {
         temperature: 0.65,
-        maxOutputTokens: 2048,
-        thinkingConfig: {
-          thinkingBudget: 0
-        }
+        maxOutputTokens: 2048
       }
     };
 
     let lastStatus = 500;
     let lastErrorMessage = "사용 가능한 Gemini 모델을 찾지 못했습니다.";
 
-    // 3. 표준 모델(100건) -> 무료 대용량 Lite 모델(1,000건) 순차 폴백
     for (const model of MODEL_CANDIDATES) {
+      const elapsed = Date.now() - startTime;
+      // Netlify 10초 타임아웃 방어: 8.5초 이상 경과 시 중단
+      if (elapsed > 8500) {
+        break;
+      }
+
+      // 남은 시간 안에서 최대 6.5초까지 허용
+      const timeoutMs = Math.min(6500, 9200 - elapsed);
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-      let response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(basePayload)
-      });
+      try {
+        const result = await callGemini(apiUrl, cleanPayload, timeoutMs);
 
-      let data = await response.json();
-
-      // 일부 모델이 thinkingConfig를 지원하지 않는 경우 해당 옵션만 제거 후 재시도
-      if (!response.ok && response.status === 400 && JSON.stringify(data).includes("thinking")) {
-        const retryPayload = {
-          ...basePayload,
-          generationConfig: {
-            temperature: 0.65,
-            maxOutputTokens: 2048
+        if (result.ok) {
+          const text = result.data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (text) {
+            return new Response(
+              JSON.stringify({ text, model }),
+              { status: 200, headers: { "Content-Type": "application/json" } }
+            );
           }
-        };
-        response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(retryPayload)
-        });
-        data = await response.json();
-      }
+        }
 
-      if (response.ok) {
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        return new Response(
-          JSON.stringify({ text, model }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        );
-      }
+        lastStatus = result.status;
+        lastErrorMessage = `[${model}] ${result.data?.error?.message || `오류 (${result.status})`}`;
 
-      lastStatus = response.status;
-      lastErrorMessage = data?.error?.message || `Gemini API 오류 (${response.status})`;
-
-      // API 키 자체 오류(401/403)인 경우에만 즉시 중단, 나머지(429, 404, 400, 503)는 다음 모델로 전환
-      if (response.status === 401 || response.status === 403) {
-        break;
+        if (result.status === 401 || result.status === 403) {
+          break;
+        }
+      } catch (e) {
+        lastErrorMessage = `[${model}] 응답 지연으로 다음 모델로 전환`;
       }
     }
 
