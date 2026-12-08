@@ -1,13 +1,4 @@
-const MODEL_CANDIDATES = [
-  // 1순위: 문장력과 표현력이 풍부한 표준 Flash 모델
-  "gemini-3.8-flash",
-  "gemini-3.6-flash",
-  "gemini-3-flash-preview",
-  // 2순위: 표준 모델 한도 초과 시 대용량 백업
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-4-hydrogen"
-];
+const MODEL_NAME = "gemini-3-flash-preview";
 
 export async function onRequestPost(context) {
   try {
@@ -56,50 +47,39 @@ export async function onRequestPost(context) {
       }
     };
 
-    let lastStatus = 500;
-    let lastErrorMessage = "사용 가능한 Gemini 모델을 찾지 못했습니다.";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
 
-    for (const model of MODEL_CANDIDATES) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    let response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(balancedPayload)
+    });
 
-      let response = await fetch(apiUrl, {
+    let data = await response.json();
+
+    if (!response.ok && response.status === 400) {
+      response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(balancedPayload)
+        body: JSON.stringify(fallbackPayload)
       });
+      data = await response.json();
+    }
 
-      let data = await response.json();
-
-      if (!response.ok && response.status === 400) {
-        response = await fetch(apiUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(fallbackPayload)
-        });
-        data = await response.json();
-      }
-
-      if (response.ok) {
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        if (text) {
-          return new Response(
-            JSON.stringify({ text, model }),
-            { status: 200, headers: { "Content-Type": "application/json" } }
-          );
-        }
-      }
-
-      lastStatus = response.status;
-      lastErrorMessage = `[${model}] ${data?.error?.message || `오류 (${response.status})`}`;
-
-      if (response.status === 401 || response.status === 403) {
-        break;
+    if (response.ok) {
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (text) {
+        return new Response(
+          JSON.stringify({ text, model: MODEL_NAME }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
       }
     }
 
+    const errorMessage = `[${MODEL_NAME}] ${data?.error?.message || `오류 (${response.status})`}`;
     return new Response(
-      JSON.stringify({ error: lastErrorMessage }),
-      { status: lastStatus, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ error: errorMessage }),
+      { status: response.status, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
     return new Response(
