@@ -1,3 +1,15 @@
+const MODEL_CANDIDATES = [
+  // 1순위: 표준 Gemini 모델 (총 100건 / 분당 5회)
+  "gemini-4-hydrogen",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
+  "gemini-3-flash-preview",
+  "gemini-robotics-er-2-preview",
+  // 2순위: 대용량 무료 Flash Lite 모델 (총 1,000건 / 분당 15회)
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite"
+];
+
 export default async (req) => {
   if (req.method !== "POST") {
     return new Response("Method Not Allowed", { status: 405 });
@@ -24,9 +36,7 @@ export default async (req) => {
       );
     }
 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-    const payload = {
+    const basePayload = {
       contents: [{ parts: [{ text: userPrompt }] }],
       systemInstruction: {
         parts: [{ text: systemInstruction }]
@@ -40,25 +50,58 @@ export default async (req) => {
       }
     };
 
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    let lastStatus = 500;
+    let lastErrorMessage = "사용 가능한 Gemini 모델을 찾지 못했습니다.";
 
-    const data = await response.json();
+    // 3. 표준 모델(100건) -> 무료 대용량 Lite 모델(1,000건) 순차 폴백
+    for (const model of MODEL_CANDIDATES) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-    if (!response.ok) {
-      return new Response(
-        JSON.stringify({ error: data?.error?.message || `Gemini API 오류 (${response.status})` }),
-        { status: response.status, headers: { "Content-Type": "application/json" } }
-      );
+      let response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(basePayload)
+      });
+
+      let data = await response.json();
+
+      // 일부 모델이 thinkingConfig를 지원하지 않는 경우 해당 옵션만 제거 후 재시도
+      if (!response.ok && response.status === 400 && JSON.stringify(data).includes("thinking")) {
+        const retryPayload = {
+          ...basePayload,
+          generationConfig: {
+            temperature: 0.65,
+            maxOutputTokens: 2048
+          }
+        };
+        response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(retryPayload)
+        });
+        data = await response.json();
+      }
+
+      if (response.ok) {
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        return new Response(
+          JSON.stringify({ text, model }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      lastStatus = response.status;
+      lastErrorMessage = data?.error?.message || `Gemini API 오류 (${response.status})`;
+
+      // API 키 자체 오류(401/403)인 경우에만 즉시 중단, 나머지(429, 404, 400, 503)는 다음 모델로 전환
+      if (response.status === 401 || response.status === 403) {
+        break;
+      }
     }
 
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
     return new Response(
-      JSON.stringify({ text }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      JSON.stringify({ error: lastErrorMessage }),
+      { status: lastStatus, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
     return new Response(
