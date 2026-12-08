@@ -1,9 +1,9 @@
 const MODEL_CANDIDATES = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
   "gemini-3.6-flash",
   "gemini-3.8-flash",
   "gemini-3-flash-preview",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
   "gemini-4-hydrogen"
 ];
 
@@ -12,7 +12,6 @@ export async function onRequestPost(context) {
     const { request, env } = context;
     const { userPrompt, systemInstruction, passcode } = await request.json();
 
-    // 1. 동료 교사 공용 비밀번호 검증
     const serverPasscode = env.ACCESS_PASSCODE;
     if (serverPasscode && passcode !== serverPasscode) {
       return new Response(
@@ -21,7 +20,6 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 2. Cloudflare 환경변수에서 Gemini API 키 불러오기
     const apiKey = env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(
@@ -30,14 +28,29 @@ export async function onRequestPost(context) {
       );
     }
 
-    const cleanPayload = {
+    // 내부 추론(thinking) 시간을 최소화해 1~2초 내 즉시 응답하도록 설정
+    const fastPayload = {
       contents: [{ parts: [{ text: userPrompt }] }],
       systemInstruction: {
         parts: [{ text: systemInstruction }]
       },
       generationConfig: {
         temperature: 0.65,
-        maxOutputTokens: 2048
+        maxOutputTokens: 1024,
+        thinkingConfig: {
+          thinkingBudget: 0
+        }
+      }
+    };
+
+    const fallbackPayload = {
+      contents: [{ parts: [{ text: userPrompt }] }],
+      systemInstruction: {
+        parts: [{ text: systemInstruction }]
+      },
+      generationConfig: {
+        temperature: 0.65,
+        maxOutputTokens: 1024
       }
     };
 
@@ -47,13 +60,23 @@ export async function onRequestPost(context) {
     for (const model of MODEL_CANDIDATES) {
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-      const response = await fetch(apiUrl, {
+      let response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cleanPayload)
+        body: JSON.stringify(fastPayload)
       });
 
-      const data = await response.json();
+      let data = await response.json();
+
+      // thinkingBudget: 0을 지원하지 않는 모델일 경우 기본 설정으로 즉시 재시도
+      if (!response.ok && response.status === 400) {
+        response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(fallbackPayload)
+        });
+        data = await response.json();
+      }
 
       if (response.ok) {
         const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
