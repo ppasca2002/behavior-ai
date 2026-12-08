@@ -1,9 +1,11 @@
 const MODEL_CANDIDATES = [
+  // 1순위: 문장력과 표현력이 풍부한 표준 Flash 모델
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3-flash-preview",
+  // 2순위: 표준 모델 한도 초과 시 대용량 백업
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
-  "gemini-3.6-flash",
-  "gemini-3.8-flash",
-  "gemini-3-flash-preview",
   "gemini-4-hydrogen"
 ];
 
@@ -28,17 +30,17 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 내부 추론(thinking) 시간을 최소화해 1~2초 내 즉시 응답하도록 설정
-    const fastPayload = {
+    // 속도와 문장 분량(200~300자 이상) 균형을 맞춘 설정
+    const balancedPayload = {
       contents: [{ parts: [{ text: userPrompt }] }],
       systemInstruction: {
         parts: [{ text: systemInstruction }]
       },
       generationConfig: {
-        temperature: 0.65,
-        maxOutputTokens: 1024,
+        temperature: 0.7,
+        maxOutputTokens: 2048,
         thinkingConfig: {
-          thinkingBudget: 0
+          thinkingBudget: 512
         }
       }
     };
@@ -49,8 +51,8 @@ export async function onRequestPost(context) {
         parts: [{ text: systemInstruction }]
       },
       generationConfig: {
-        temperature: 0.65,
-        maxOutputTokens: 1024
+        temperature: 0.7,
+        maxOutputTokens: 2048
       }
     };
 
@@ -63,12 +65,11 @@ export async function onRequestPost(context) {
       let response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fastPayload)
+        body: JSON.stringify(balancedPayload)
       });
 
       let data = await response.json();
 
-      // thinkingBudget: 0을 지원하지 않는 모델일 경우 기본 설정으로 즉시 재시도
       if (!response.ok && response.status === 400) {
         response = await fetch(apiUrl, {
           method: "POST",
