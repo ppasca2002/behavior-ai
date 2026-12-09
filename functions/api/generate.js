@@ -21,7 +21,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 속도와 문장 분량(200~300자 이상) 균형을 맞춘 설정
+    // Thinking 토큰을 포함해도 문장이 절대 잘리지 않도록 maxOutputTokens를 8192로 확보
     const balancedPayload = {
       contents: [{ parts: [{ text: userPrompt }] }],
       systemInstruction: {
@@ -29,7 +29,7 @@ export async function onRequestPost(context) {
       },
       generationConfig: {
         temperature: 0.7,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 8192,
         thinkingConfig: {
           thinkingBudget: 512
         }
@@ -43,7 +43,7 @@ export async function onRequestPost(context) {
       },
       generationConfig: {
         temperature: 0.7,
-        maxOutputTokens: 2048
+        maxOutputTokens: 8192
       }
     };
 
