@@ -811,9 +811,9 @@
 [필수 작성 규칙]
 1. 키워드의 유기적 결합 (매우 중요): 제시된 키워드를 하나씩 쪼개어 기계적으로 나열('~함. ~함. ~함.' 식의 1키워드 1문장 나열)하지 말 것. 성격·태도·행동·학습 특성 등 서로 연관되는 키워드들을 하나의 문장 안에 자연스럽게 녹여 엮어서 매끄럽고 입체적으로 구성할 것.
 2. 한 문장 호흡 및 총 분량 조절 원칙:
-   - 한 문장당 길이: **${preset.desc}**에 맞춰 문장을 구성할 것.
-   - 총 분량 목표: 키워드나 특이사항 메모가 충분할 때는 공백 포함 **${targetTotal}자 내외 (${minTotal}자~${maxTotal}자 범위)**로 맞추며, 문장 호흡을 고려해 약 **${estSentences}문장** 내외로 구성할 것. (단, 총 글자 수 목표를 최우선으로 지키되 문장 호흡을 최대한 맞출 것)
-   - 키워드 부족 시 예외: 제시된 키워드 수가 1~3개 내외로 적고 특이사항 메모도 없는 경우에는 글자 수를 채우기 위해 근거 없는 내용을 지어내거나 억지로 늘리지 말고, **제시된 키워드 내용만 반영하여 1~2문장으로 간결하고 담백하게 작성**할 것.
+  - 한 문장당 길이: **${preset.desc}**에 맞춰 문장을 구성할 것.
+  - 총 분량 목표: 제시된 키워드가 4개 이상이거나 특이사항 메모가 있는 경우, 모든 키워드의 의미가 누락되지 않도록 구체적인 학교생활 행동 양상과 태도로 풀어 서술하여 **반드시 공백 포함 ${minTotal}자~${maxTotal}자 범위(목표 ${targetTotal}자 내외)**를 충족할 것. (약 **${estSentences}문장** 내외 구성)
+  - 키워드 부족 시 예외: 제시된 키워드 수가 1~3개 내외로 적고 특이사항 메모도 없는 경우에만 억지로 늘리지 말고, **제시된 키워드 내용만 반영하여 1~2문장으로 간결하게 작성**할 것.
 3. 종결 어미 통일: 모든 문장은 반드시 **'~함.'** 또는 **'~임.'** 형태의 명사형 종결 어미로 끝낼 것. ('~합니다.', '~했다.', '~이다.' 등 절대 사용 금지)
 4. 외래어 순화: 입력된 키워드에 외래어(예: 리더십, 루틴, 분위기 메이커, 피드백, 디지털, 유머러스함 등)가 있더라도 출력 문장에서는 반드시 자연스러운 우리말 표현(예: 지도력, 생활 습관, 학급 분위기를 밝게 이끄는 역할, 조언, 정보화 기기, 재치 있는 말 등)으로 순화하여 쓸 것.
 5. 수식어 최소화: **'아주', '잘', '매우', '정말', '상당히'**와 같은 정도 부사 및 불필요한 수식어를 최소화할 것. (예: '규칙을 잘 지킴' → '학급 규칙을 성실히 준수함', '경청을 잘함' → '친구들의 이야기를 귀 기울여 들음')
@@ -835,9 +835,10 @@
       const minTotal = Math.max(80, targetTotal - 20);
       const maxTotal = targetTotal + 20;
 
+     const kwCount = getStudentTotalKeywords(student);
       const lengthGuide = insufficient
         ? `※ 현재 선택된 키워드가 적으므로 없는 내용을 지어내지 말고, 제시된 키워드만 자연스럽게 묶어 1~2문장으로 짧게 작성하세요.`
-        : `※ 한 문장당 공백 포함 ${preset.min}~${preset.max}자(${preset.label}) 호흡으로 연관 키워드를 엮어, 전체 공백 포함 ${targetTotal}자 내외(${minTotal}~${maxTotal}자 범위)의 완성된 한 단락으로 작성하세요.`;
+        : `※ 선택된 키워드(${kwCount}개)를 하나도 빠짐없이 모두 반영하되, 한 문장당 공백 포함 ${preset.min}~${preset.max}자(${preset.label}) 호흡으로 연관 키워드를 엮어 전체 공백 포함 ${minTotal}~${maxTotal}자(목표 ${targetTotal}자 내외) 분량을 반드시 채워 작성하세요.`;
 
       return `다음 초등학교 6학년 학생의 관찰 기록을 바탕으로 '행동특성 및 종합의견'을 작성해 주세요.
 
@@ -944,10 +945,16 @@ ${lengthGuide}
         renderStudentSidebar();
         renderHeaderProgress();
 
-        const shortThreshold = Math.round(state.targetTotalChars * 0.7);
-        if (isKeywordInsufficient(student) || generated.length < shortThreshold) {
+       const shortThreshold = Math.round(state.targetTotalChars * 0.7);
+        if (isKeywordInsufficient(student)) {
           showToast(
-            `${student.number}번 ${student.name || ''} 학생: 키워드가 부족해서 문장이 짧게 만들어졌습니다.`,
+            `${student.number}번 ${student.name || ''} 학생: 키워드가 적어 간결하게 작성되었습니다.`,
+            'warning',
+            3800
+          );
+        } else if (generated.length < shortThreshold) {
+          showToast(
+            `${student.number}번 ${student.name || ''} 학생: 목표 분량보다 다소 짧게 생성되었습니다. (현재 ${generated.length}자)`,
             'warning',
             3800
           );
@@ -1369,9 +1376,9 @@ ${lengthGuide}
           const generated = await callGeminiWithBackoff(prompt, (statusMsg) => {
             previewText.textContent = `${label}: ${statusMsg}`;
           });
-          student.opinion = generated;
+        student.opinion = generated;
           completed++;
-          if (isKeywordInsufficient(student) || generated.length < shortThreshold) {
+          if (isKeywordInsufficient(student)) {
             shortCount++;
           }
           saveState();
