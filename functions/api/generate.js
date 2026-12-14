@@ -1,4 +1,4 @@
-const MODEL_NAME = "gemini-3-flash-preview";
+const MODEL_NAME = "gemini-4-hydrogen";
 
 export async function onRequestPost(context) {
   try {
