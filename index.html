@@ -42,7 +42,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 고정 헤더 -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
     <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- 좌측 타이틀 & 진행 현황 -->
       <div class="flex items-center gap-3 flex-wrap">
@@ -71,6 +71,14 @@
 
       <!-- 우측 주요 실행 버튼 -->
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="openPasscodeModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition" title="접속 비밀번호 설정">
+          <span id="passcodeStatusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>비밀번호</span>
+        </button>
+
         <button id="openRosterModalBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -108,7 +116,7 @@
   <div class="flex-1 max-w-[1640px] w-full mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4">
 
     <!-- 좌측 사이드바: 학생 명단 -->
-    <aside class="w-full lg:w-64 xl:w-72 shrink-0 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden lg:h-[calc(100vh-5.5rem)] lg:sticky lg:top-[4.75rem]">
+    <aside class="w-full lg:w-64 xl:w-72 shrink-0 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden lg:h-[calc(100vh-5.5rem)] lg:sticky lg:top-[4.75rem]">
       <div class="p-3 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
         <span class="text-xs font-bold text-slate-700">학생 명단 (<span class="totalStudentSpan">25</span>명)</span>
         <span class="text-[11px] text-slate-400">Alt + ←/→ 이동</span>
@@ -138,10 +146,10 @@
     <main class="flex-1 min-w-0 flex flex-col gap-4 pb-12">
 
       <!-- 1. 현재 학생 정보 + 선택된 키워드 + 특이사항 메모 + AI 종합의견 편집기 -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col gap-4">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
           <div class="flex items-center gap-3 flex-wrap">
-            <span id="activeStudentNumberBadge" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-base shadow-xs">
+            <span id="activeStudentNumberBadge" class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-base shadow-sm">
               1번
             </span>
             <input
@@ -237,7 +245,7 @@
               </div>
 
               <div class="flex items-center gap-1.5">
-                <button id="saveOpinionBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-2xs" title="수정한 내용 확정 저장">
+                <button id="saveOpinionBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition shadow-sm" title="수정한 내용 확정 저장">
                   <span>수정 저장</span>
                 </button>
                 <button id="copyOpinionBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" title="나이스 붙여넣기용 문장 복사">
@@ -246,7 +254,7 @@
                   </svg>
                   <span>문장 복사</span>
                 </button>
-                <button id="generateSingleBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-2xs">
+                <button id="generateSingleBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm">
                   <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -261,7 +269,7 @@
                 <span class="font-bold text-slate-600 mr-0.5">한 문장 길이:</span>
                 <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 gap-0.5" role="group" aria-label="한 문장 길이 설정">
                   <button type="button" data-sentence-len="short" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">짧게 (35~50자)</button>
-                  <button type="button" data-sentence-len="medium" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-2xs transition">중간 (55~75자)</button>
+                  <button type="button" data-sentence-len="medium" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition">중간 (55~75자)</button>
                   <button type="button" data-sentence-len="long" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">길게 (80~100자)</button>
                   <button type="button" data-sentence-len="very_long" class="sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition">매우 길게 (105~130자)</button>
                 </div>
@@ -306,7 +314,7 @@
       </section>
 
       <!-- 2. 키워드 검색 및 영역 필터 바 -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="relative flex-1">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -339,8 +347,50 @@
     </main>
   </div>
 
+  <!-- 접속 비밀번호 설정 모달 -->
+  <div id="passcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h2 class="text-base font-bold text-slate-900">접속 비밀번호 설정</h2>
+        <button id="closePasscodeModalBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 flex flex-col gap-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Cloudflare 환경변수(<code class="bg-slate-100 px-1 rounded font-semibold">ACCESS_PASSCODE</code>)에 등록한 비밀번호를 한 번만 저장해 두면, 이후에는 자동으로 인증됩니다.
+        </p>
+        <div>
+          <label for="passcodeInput" class="block text-xs font-bold text-slate-700 mb-1.5">접속 비밀번호</label>
+          <input
+            id="passcodeInput"
+            type="password"
+            placeholder="비밀번호 입력"
+            autocomplete="off"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="clearPasscodeBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+            저장 삭제
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="cancelPasscodeModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              취소
+            </button>
+            <button id="savePasscodeBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+              저장
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 일괄 생성 모달 -->
-  <div id="batchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="batchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-indigo-50/60">
         <div class="flex items-center gap-2">
@@ -381,7 +431,7 @@
             <div class="text-xs font-bold text-slate-800 mb-1.5">한 문장 길이 설정</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
               <button type="button" data-batch-sentence-len="short" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">짧게<br><span class="text-[10px] opacity-80">35~50자</span></button>
-              <button type="button" data-batch-sentence-len="medium" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-2xs transition">중간<br><span class="text-[10px] opacity-90">55~75자</span></button>
+              <button type="button" data-batch-sentence-len="medium" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-sm transition">중간<br><span class="text-[10px] opacity-90">55~75자</span></button>
               <button type="button" data-batch-sentence-len="long" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">길게<br><span class="text-[10px] opacity-80">80~100자</span></button>
               <button type="button" data-batch-sentence-len="very_long" class="batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">매우 길게<br><span class="text-[10px] opacity-80">105~130자</span></button>
             </div>
@@ -394,8 +444,9 @@
             <li id="batchRuleSummaryItem"><strong>분량 및 문장 호흡:</strong> 설정된 한 문장 길이에 맞춰 연관 키워드를 엮고, 공백 포함 <strong>250자 내외</strong>로 구성 (키워드가 적은 경우 있는 내용만으로 간결하게 작성)</li>
             <li><strong>문체:</strong> 모든 문장 끝을 <strong>‘~함.’, ‘~임.’</strong> 명사형 종결 어미로 통일</li>
             <li><strong>표현 순화:</strong> 외래어 우리말 순화, ‘아주/잘/매우’ 및 ‘훌륭한/멋진’ 등 주관적 수식어 배제</li>
+            <li><strong>완곡한 순화:</strong> 지각·태도 등 보완이 필요한 내용은 직설적 지적 대신 성장 가능성 중심으로 부드럽게 표현</li>
             <li><strong>일화 반영:</strong> 학생별 ‘특이사항 및 일화 메모’가 있으면 문맥에 자연스럽게 통합</li>
-            <li><strong>안정성 보호:</strong> 요청 한도 초과 방지를 위해 학생당 2초 간격으로 안전하게 생성</li>
+            <li><strong>안정성 보호:</strong> 분당 요청 한도 초과 방지를 위해 학생당 13초 간격으로 안전하게 생성</li>
           </ul>
         </div>
 
@@ -447,7 +498,7 @@
   </div>
 
   <!-- 명단 설정 모달 -->
-  <div id="rosterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="rosterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <h2 class="text-base font-bold text-slate-900">학급 명단 설정 및 일괄 입력</h2>
@@ -491,7 +542,7 @@
   </div>
 
   <!-- 확인 모달 -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-5">
       <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900 mb-2">확인</h3>
       <p id="confirmModalMessage" class="text-sm text-slate-600 mb-5 leading-relaxed">정말 진행하시겠습니까?</p>
@@ -518,7 +569,7 @@
           headerBorder: 'border-blue-200',
           titleText: 'text-blue-900',
           badgeBg: 'bg-blue-600',
-          pillSelected: 'bg-blue-600 text-white border-blue-600 font-semibold shadow-xs',
+          pillSelected: 'bg-blue-600 text-white border-blue-600 font-semibold shadow-sm',
           pillUnselected: 'bg-white text-slate-700 border-blue-200/80 hover:border-blue-400 hover:bg-blue-50/50',
           chipBg: 'bg-blue-100 text-blue-800 border-blue-200'
         },
@@ -539,7 +590,7 @@
           headerBorder: 'border-emerald-200',
           titleText: 'text-emerald-900',
           badgeBg: 'bg-emerald-600',
-          pillSelected: 'bg-emerald-600 text-white border-emerald-600 font-semibold shadow-xs',
+          pillSelected: 'bg-emerald-600 text-white border-emerald-600 font-semibold shadow-sm',
           pillUnselected: 'bg-white text-slate-700 border-emerald-200/80 hover:border-emerald-400 hover:bg-emerald-50/50',
           chipBg: 'bg-emerald-100 text-emerald-800 border-emerald-200'
         },
@@ -560,7 +611,7 @@
           headerBorder: 'border-amber-200',
           titleText: 'text-amber-900',
           badgeBg: 'bg-amber-600',
-          pillSelected: 'bg-amber-500 text-white border-amber-500 font-semibold shadow-xs',
+          pillSelected: 'bg-amber-500 text-white border-amber-500 font-semibold shadow-sm',
           pillUnselected: 'bg-white text-slate-700 border-amber-200/80 hover:border-amber-400 hover:bg-amber-50/50',
           chipBg: 'bg-amber-100 text-amber-900 border-amber-200'
         },
@@ -581,7 +632,7 @@
           headerBorder: 'border-purple-200',
           titleText: 'text-purple-900',
           badgeBg: 'bg-purple-600',
-          pillSelected: 'bg-purple-600 text-white border-purple-600 font-semibold shadow-xs',
+          pillSelected: 'bg-purple-600 text-white border-purple-600 font-semibold shadow-sm',
           pillUnselected: 'bg-white text-slate-700 border-purple-200/80 hover:border-purple-400 hover:bg-purple-50/50',
           chipBg: 'bg-purple-100 text-purple-800 border-purple-200'
         },
@@ -632,7 +683,8 @@
     };
 
     const STORAGE_KEY = 'elem6_behavior_keywords_ai_v2';
-    const BATCH_REQUEST_DELAY_MS = 2000; // 분당 한도 초과(429) 방지를 위한 학생 간 2초 간격
+    const PASSCODE_STORAGE_KEY = 'elem6_behavior_passcode_v1';
+    const BATCH_REQUEST_DELAY_MS = 13000; // 분당 5회(RPM) 한도 초과(429) 방지를 위한 학생 간 13초 간격
 
     let state = {
       students: [],
@@ -645,6 +697,38 @@
 
     let isBatchRunning = false;
     let batchAbortFlag = false;
+
+    function getSavedPasscode() {
+      try {
+        return localStorage.getItem(PASSCODE_STORAGE_KEY) || '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function updatePasscodeStatusUI() {
+      const dot = document.getElementById('passcodeStatusDot');
+      if (!dot) return;
+      const hasPasscode = getSavedPasscode().length > 0;
+      dot.className = hasPasscode
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-slate-300';
+    }
+
+    function openPasscodeModal() {
+      const modal = document.getElementById('passcodeModal');
+      const input = document.getElementById('passcodeInput');
+      input.value = getSavedPasscode();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePasscodeModal() {
+      const modal = document.getElementById('passcodeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
     function createDefaultStudent(num, name = '') {
       return {
@@ -663,7 +747,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('elem6_behavior_keywords_v1');
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed.sentenceLength && SENTENCE_LENGTH_PRESETS[parsed.sentenceLength]) {
@@ -730,20 +814,29 @@
       return kwCount <= 3 && !hasMemo;
     }
 
-    function copyTextToClipboard(text, successMsg) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
+    async function copyTextToClipboard(text, successMsg) {
       try {
-        document.execCommand('copy');
-        showToast(successMsg, 'success');
-      } catch (e) {
-        showToast('복사에 실패했습니다.', 'error');
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, 'success');
+          return;
+        }
+        throw new Error('Clipboard API unavailable');
+      } catch (_) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg, 'success');
+        } catch (e) {
+          showToast('복사에 실패했습니다.', 'error');
+        }
+        document.body.removeChild(textarea);
       }
-      document.body.removeChild(textarea);
     }
 
     function showToast(message, type = 'success', duration = 3200) {
@@ -796,7 +889,7 @@
     }
 
     // =========================================================================
-    // 4. Netlify 서버 프록시 호출 (429 한도 초과 스마트 대응 적용)
+    // 4. 서버 프록시 호출 (비밀번호 자동 첨부 + 401/429 스마트 대응)
     // =========================================================================
     function buildSystemInstruction() {
       const preset = SENTENCE_LENGTH_PRESETS[state.sentenceLength] || SENTENCE_LENGTH_PRESETS.medium;
@@ -819,7 +912,11 @@
 5. 수식어 최소화: **'아주', '잘', '매우', '정말', '상당히'**와 같은 정도 부사 및 불필요한 수식어를 최소화할 것. (예: '규칙을 잘 지킴' → '학급 규칙을 성실히 준수함', '경청을 잘함' → '친구들의 이야기를 귀 기울여 들음')
 6. 주관적·가치판단 표현 금지: **'훌륭한', '멋진', '뛰어난', '우수한', '완벽한', '탁월한'** 등의 주관적·추상적 찬사를 삼가고, 학교 현장에서 관찰된 구체적인 행동과 태도 중심으로 담백하고 객관적으로 서술할 것.
 7. 특이사항 메모 반영: '특이사항 및 일화 메모' 내용이 있다면 해당 구체적 일화나 역할을 관련 키워드와 엮어 문맥 속에 자연스럽게 통합할 것.
-8. 출력 형식: 인사말, 제목, 글자수 표기, 따옴표, 부가 설명 없이 **오직 행동특성 및 종합의견 본문 텍스트만** 출력할 것.`;
+8. 부정적·보완 필요 내용의 완곡한 순화 (매우 중요): 지각, 과제 미제출, 산만함, 지도 시 태도 불량, 잦은 다툼 등 부정적이거나 보완이 필요한 키워드나 메모가 포함된 경우, 단점을 직설적으로 지적하거나 '~해서 노력이 필요함', '~을 고쳐야 함'처럼 단정적이고 딱딱하게 쓰지 말 것. 대신 학생의 기질과 현재 모습을 부드럽게 감싸면서 향후 성장 가능성과 긍정적 변화에 초점을 맞추어 완곡하고 따뜻하게 표현할 것.
+  - 예시 1) '지각이 잦음' → '등교 시간 관리에 조금 더 여유를 두고 규칙적인 아침 습관을 다져간다면 학교생활이 한층 안정될 것으로 기대됨.'
+  - 예시 2) '혼날 때 태도가 안 좋음' → '자신의 입장을 표현하는 과정에서 차분히 감정을 가다듬고 상대의 조언을 수용하는 경험을 쌓아간다면 더욱 성숙한 태도로 성장할 잠재력이 큼.'
+  - 예시 3) '수업 시간에 산만함' → '풍부한 에너지와 호기심을 과제 집중으로 이어가는 습관을 꾸준히 길러간다면 학습 역량이 크게 신장될 것으로 보임.'
+9. 출력 형식: 인사말, 제목, 글자수 표기, 따옴표, 부가 설명 없이 **오직 행동특성 및 종합의견 본문 텍스트만** 출력할 것.`;
     }
 
     function buildStudentPrompt(student) {
@@ -835,7 +932,7 @@
       const minTotal = Math.max(80, targetTotal - 20);
       const maxTotal = targetTotal + 20;
 
-     const kwCount = getStudentTotalKeywords(student);
+      const kwCount = getStudentTotalKeywords(student);
       const lengthGuide = insufficient
         ? `※ 현재 선택된 키워드가 적으므로 없는 내용을 지어내지 말고, 제시된 키워드만 자연스럽게 묶어 1~2문장으로 짧게 작성하세요.`
         : `※ 선택된 키워드(${kwCount}개)를 하나도 빠짐없이 모두 반영하되, 한 문장당 공백 포함 ${preset.min}~${preset.max}자(${preset.label}) 호흡으로 연관 키워드를 엮어 전체 공백 포함 ${minTotal}~${maxTotal}자(목표 ${targetTotal}자 내외) 분량을 반드시 채워 작성하세요.`;
@@ -849,11 +946,12 @@
 - 특이사항 및 일화 메모: ${memo}
 
 ${lengthGuide}
-※ 반드시 '~함.'/'~임.' 종결 어미, 외래어 순화, '아주/잘/매우' 및 '훌륭한/멋진' 등 주관적 수식어 배제 규칙을 지켜 본문만 출력하세요.`;
+※ 반드시 '~함.'/'~임.' 종결 어미, 외래어 순화, '아주/잘/매우' 및 '훌륭한/멋진' 등 주관적 수식어 배제, 그리고 부정적·보완 필요 사항의 완곡하고 긍정적인 순화 규칙을 지켜 본문만 출력하세요.`;
     }
 
     async function callGeminiWithBackoff(userPrompt, onStatusChange = null) {
       const systemInstruction = buildSystemInstruction();
+      const passcode = getSavedPasscode();
       let rateLimitRetried = false;
       let serverErrorRetries = 0;
 
@@ -864,9 +962,18 @@ ${lengthGuide}
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               userPrompt,
-              systemInstruction
+              systemInstruction,
+              passcode
             })
           });
+
+          // 401 Unauthorized: 비밀번호 불일치 시 즉시 비밀번호 입력창 표시
+          if (response.status === 401) {
+            openPasscodeModal();
+            const err = new Error('접속 비밀번호가 올바르지 않습니다. 비밀번호를 입력해 주세요.');
+            err.isAuthError = true;
+            throw err;
+          }
 
           // 429 Rate Limited: 짧은 연타 재시도 대신 10초 대기 후 1회만 재시도
           if (response.status === 429) {
@@ -908,7 +1015,7 @@ ${lengthGuide}
           }
           return text.replace(/^["']|["']$/g, '').replace(/\s+/g, ' ').trim();
         } catch (err) {
-          if (err.isRateLimit || serverErrorRetries >= 2) {
+          if (err.isAuthError || err.isRateLimit || serverErrorRetries >= 2) {
             throw err;
           }
           serverErrorRetries++;
@@ -945,7 +1052,7 @@ ${lengthGuide}
         renderStudentSidebar();
         renderHeaderProgress();
 
-       const shortThreshold = Math.round(state.targetTotalChars * 0.7);
+        const shortThreshold = Math.round(state.targetTotalChars * 0.7);
         if (isKeywordInsufficient(student)) {
           showToast(
             `${student.number}번 ${student.name || ''} 학생: 키워드가 적어 간결하게 작성되었습니다.`,
@@ -981,14 +1088,14 @@ ${lengthGuide}
       document.querySelectorAll('.sentence-len-btn').forEach(btn => {
         const isSelected = btn.dataset.sentenceLen === state.sentenceLength;
         btn.className = isSelected
-          ? 'sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-2xs transition'
+          ? 'sentence-len-btn px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white shadow-sm transition'
           : 'sentence-len-btn px-2 py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
       });
 
       document.querySelectorAll('.batch-sentence-len-btn').forEach(btn => {
         const isSelected = btn.dataset.batchSentenceLen === state.sentenceLength;
         btn.className = isSelected
-          ? 'batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-2xs transition'
+          ? 'batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-bold bg-indigo-600 text-white border border-indigo-600 shadow-sm transition'
           : 'batch-sentence-len-btn py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition';
       });
 
@@ -1017,6 +1124,7 @@ ${lengthGuide}
     }
 
     function renderAll() {
+      updatePasscodeStatusUI();
       syncLengthControlsUI();
       renderHeaderProgress();
       renderStudentSidebar();
@@ -1052,7 +1160,7 @@ ${lengthGuide}
         btn.type = 'button';
         btn.className = `shrink-0 lg:w-full flex items-center justify-between gap-1.5 px-3 py-2.5 rounded-xl text-left text-xs sm:text-sm transition border ${
           isActive
-            ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-xs'
+            ? 'bg-indigo-600 text-white border-indigo-600 font-bold shadow-sm'
             : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-50 font-medium'
         }`;
 
@@ -1200,7 +1308,7 @@ ${lengthGuide}
         }
 
         const section = document.createElement('section');
-        section.className = 'bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden';
+        section.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
 
         section.innerHTML = `
           <div class="px-4 py-2.5 border-b ${cat.theme.headerBg} ${cat.theme.headerBorder} flex items-center justify-between">
@@ -1353,8 +1461,8 @@ ${lengthGuide}
       let shortCount = 0;
       let failed = 0;
       let stoppedByRateLimit = false;
+      let stoppedByAuthError = false;
       const total = targetIndices.length;
-      const shortThreshold = Math.round(state.targetTotalChars * 0.7);
 
       for (let i = 0; i < total; i++) {
         if (batchAbortFlag) {
@@ -1376,7 +1484,7 @@ ${lengthGuide}
           const generated = await callGeminiWithBackoff(prompt, (statusMsg) => {
             previewText.textContent = `${label}: ${statusMsg}`;
           });
-        student.opinion = generated;
+          student.opinion = generated;
           completed++;
           if (isKeywordInsufficient(student)) {
             shortCount++;
@@ -1390,6 +1498,12 @@ ${lengthGuide}
         } catch (err) {
           console.error(`Failed for student ${student.number}:`, err);
           failed++;
+          if (err.isAuthError) {
+            stoppedByAuthError = true;
+            statusLabel.textContent = '접속 비밀번호 인증 실패로 중지됨';
+            previewText.textContent = '비밀번호를 저장한 뒤 다시 [일괄 생성 시작]을 눌러주세요.';
+            break;
+          }
           if (err.isRateLimit) {
             stoppedByRateLimit = true;
             statusLabel.textContent = '요청 한도 초과로 자동 중지됨';
@@ -1398,9 +1512,9 @@ ${lengthGuide}
           }
         }
 
-        // 다음 학생 요청 전 2초 대기 (분당 요청 제한 방지)
+        // 다음 학생 요청 전 13초 대기 (분당 5회 요청 제한 방지)
         if (i < total - 1 && !batchAbortFlag) {
-          previewText.textContent = `다음 학생 준비 중... (안정적인 생성을 위해 2초 대기)`;
+          previewText.textContent = `다음 학생 준비 중... (안정적인 생성을 위해 13초 대기)`;
           await new Promise(res => setTimeout(res, BATCH_REQUEST_DELAY_MS));
         }
       }
@@ -1411,7 +1525,9 @@ ${lengthGuide}
       progressBar.style.width = `${Math.round(((completed + failed) / total) * 100)}%`;
       counterLabel.textContent = `${completed + failed} / ${total}`;
 
-      if (stoppedByRateLimit) {
+      if (stoppedByAuthError) {
+        showToast('접속 비밀번호를 확인 후 다시 시도해주세요.', 'error', 4500);
+      } else if (stoppedByRateLimit) {
         showToast(`${completed}명 완료 후 요청 한도(429)로 일시 정지되었습니다. 1분 뒤 다시 시작해주세요.`, 'warning', 5000);
       } else if (batchAbortFlag) {
         showToast(`${completed}명 생성 후 중지되었습니다.`, 'info');
@@ -1534,6 +1650,48 @@ ${lengthGuide}
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       renderAll();
+
+      // 비밀번호 모달 이벤트
+      document.getElementById('openPasscodeModalBtn').addEventListener('click', openPasscodeModal);
+      document.getElementById('closePasscodeModalBtn').addEventListener('click', closePasscodeModal);
+      document.getElementById('cancelPasscodeModalBtn').addEventListener('click', closePasscodeModal);
+
+      const passcodeModal = document.getElementById('passcodeModal');
+      passcodeModal.addEventListener('click', (e) => {
+        if (e.target === passcodeModal) closePasscodeModal();
+      });
+
+      const handleSavePasscode = () => {
+        const val = document.getElementById('passcodeInput').value.trim();
+        if (!val) {
+          showToast('비밀번호를 입력해주세요.', 'error');
+          return;
+        }
+        try {
+          localStorage.setItem(PASSCODE_STORAGE_KEY, val);
+          updatePasscodeStatusUI();
+          closePasscodeModal();
+          showToast('접속 비밀번호가 저장되었습니다.');
+        } catch (_) {
+          showToast('비밀번호 저장에 실패했습니다.', 'error');
+        }
+      };
+
+      document.getElementById('savePasscodeBtn').addEventListener('click', handleSavePasscode);
+      document.getElementById('passcodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSavePasscode();
+        }
+      });
+
+      document.getElementById('clearPasscodeBtn').addEventListener('click', () => {
+        localStorage.removeItem(PASSCODE_STORAGE_KEY);
+        document.getElementById('passcodeInput').value = '';
+        updatePasscodeStatusUI();
+        closePasscodeModal();
+        showToast('저장된 비밀번호가 삭제되었습니다.', 'info');
+      });
 
       // 한 문장 길이 설정 버튼 (메인 패널 & 일괄 생성 모달 양방향 동기화)
       document.querySelectorAll('.sentence-len-btn').forEach(btn => {
